@@ -616,17 +616,20 @@
       return x ? '<li><a href="' + link(x) + '" download="' + esc(x.file) + '"><span class="formato-file">' + formato + '</span><span class="file-testo"><b>' + titolo + '</b><small>' + uso + '</small></span><span class="file-scarica">' + pesoFile(x.byte) + '<br><u>Scarica</u></span></a></li>' : "";
     };
     var modifiche = numeroModifiche();
-    return '<section class="gruppo brochure"><h2>Brochure e presentazione</h2>' +
+    // sul computer: testi e file a sinistra, anteprima della brochure grande a destra (resta ferma mentre si scorre)
+    return '<section class="gruppo brochure"><div class="brochure-divisa"><div class="brochure-testi"><h2>Brochure e presentazione</h2>' +
       '<p class="intro-logo">Fatte con i testi, i lavori e le foto del sito. Si aggiornano da sole a ogni pubblicazione' + (quando ? ' (ultima: ' + esc(quando) + ')' : "") + '.' +
       (modifiche ? ' <b>Le modifiche non ancora pubblicate entreranno quando premi Pubblica.</b>' : "") + '</p>' +
-      (pdf ? '<div class="brochure-anteprima"><iframe src="' + link(pdf) + '#view=Fit&pagemode=none" title="Anteprima della brochure" loading="lazy"></iframe><a class="btn secondario piccolo" href="' + link(pdf) + '" target="_blank" rel="noopener">Apri la brochure a tutto schermo</a></div>' : "") +
+      (pdf ? '<a class="btn secondario piccolo apri-brochure" href="' + link(pdf) + '" target="_blank" rel="noopener">Apri la brochure a tutto schermo</a>' : "") +
       '<h3>Brochure A4' + (pdf && pdf.pagine ? " · " + pdf.pagine + " pagine" : "") + '</h3><ul class="file-logo">' +
       voce(pdf, "PDF", "Brochure per email e stampa in ufficio", "Si manda per email o WhatsApp e si stampa su A4 con una stampante normale.") +
       voce(tip, "PDF", "Brochure per la tipografia", "Con 3 mm di abbondanza intorno: è quella da dare alla tipografia per la stampa professionale.") +
       '</ul><h3>Presentazione 16:9' + (ppt && ppt.slide ? " · " + ppt.slide + " slide" : "") + '</h3><ul class="file-logo">' +
       voce(ppt, "PPT", "Presentazione PowerPoint", "Una slide per argomento e una per ogni lavoro: da mostrare a un cliente, testi e foto si possono modificare.") +
       voce(font, "TTF", "Font Manrope per la presentazione", "Se le scritte in PowerPoint non sembrano quelle del sito, installa questo font (gratuito).") +
-      '</ul><p class="nota-logo">Nella brochure vanno solo dati confermati: i numeri e i dati ancora da completare sul sito (anni, email, partita IVA…) restano fuori finché non li inserisci.</p></section>';
+      '</ul><p class="nota-logo">Nella brochure vanno solo dati confermati: i numeri e i dati ancora da completare sul sito (anni, email, partita IVA…) restano fuori finché non li inserisci.</p></div>' +
+      (pdf ? '<div class="brochure-anteprima"><iframe src="' + link(pdf) + '#view=Fit&pagemode=none" title="Anteprima della brochure" loading="lazy"></iframe></div>' : "") +
+      '</div></section>';
   }
   function esportaLogo(v, t) {
     var riga = function (x) {
