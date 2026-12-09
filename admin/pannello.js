@@ -93,6 +93,13 @@
     el.classList.remove("anima", "pulsa"); void el.getBoundingClientRect(); el.classList.add(classe);
     setTimeout(function () { delete el.dataset.occupato; el.classList.remove("anima", "pulsa"); }, 2100);
   }
+  // caricamento: il logo di Marcello che rimbalza (il tetto resta al suo posto) finché la schermata non cambia
+  function htmlCaricamento(testo) { return '<div class="caricamento con-logo" role="status">' + LOGO + '<p>' + esc(testo) + '</p></div>'; }
+  function avviaCaricamento() {
+    var el = $(".caricamento.con-logo .logo-anim"); if (!el) return;
+    var giro = function () { if (!document.body.contains(el)) return clearInterval(t); animaLogo(el, "pulsa"); };
+    var t = setInterval(giro, 2200); giro();
+  }
   function collegaLogo() {
     var el = $(".logo-anim", app); if (!el) return;
     if (!logoGiaAnimato) { logoGiaAnimato = true; animaLogo(el, "anima"); }
@@ -180,7 +187,7 @@
     apriDb().then(fotoCaricaTutte).then(caricaContenuti);
   }
   function caricaContenuti() {
-    app.innerHTML = '<p class="caricamento">Caricamento…</p>';
+    app.innerHTML = htmlCaricamento("Carico il pannello…"); avviaCaricamento();
     chiama("GET", "/api/contenuti").then(function (r) {
       if (r._stato === 401) return mostraAccesso();
       if (r._stato !== 200) return mostraErroreAvvio(r.errore || "Il pannello non risponde.");
@@ -563,7 +570,7 @@
 
   // ---------------------------------------------------------------- storico delle pubblicazioni
   function schermataStorico() {
-    pagina(barra("Storico", "#lavori") + '<main class="contenuto"><p class="caricamento">Carico lo storico…</p></main>');
+    pagina(barra("Storico", "#lavori") + '<main class="contenuto">' + htmlCaricamento("Carico lo storico…") + '</main>'); avviaCaricamento();
     chiama("GET", "/api/storico").then(function (r) {
       if (r._stato === 401) return mostraAccesso();
       var main = $("main.contenuto"); if (!main) return;
