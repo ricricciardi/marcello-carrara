@@ -579,9 +579,18 @@
       var d = docAnteprima(); if (!d) return;
       // nell'anteprima tutto è già visibile (niente comparse allo scroll) e i link non portano via
       var st = d.createElement("style");
-      st.textContent = "[data-rivela]{opacity:1!important;transform:none!important}.mc-evidenza{outline:3px solid #93c7a1!important;outline-offset:4px;border-radius:4px;transition:outline-color .3s}html{scroll-behavior:smooth}";
+      st.textContent = "[data-mc]{cursor:pointer}[data-mc]:hover{outline:2px dashed #93c7a1;outline-offset:3px}[data-rivela]{opacity:1!important;transform:none!important}.mc-evidenza{outline:3px solid #93c7a1!important;outline-offset:4px;border-radius:4px;transition:outline-color .3s}html{scroll-behavior:smooth}";
       d.head.appendChild(st);
-      d.addEventListener("click", function (e) { if (e.target.closest("a")) e.preventDefault(); }, true);
+      // toccando un testo nel sito si apre il suo campo nel pannello (anche se è in un'altra sezione)
+      d.addEventListener("click", function (e) {
+        var trovato = campoDalSito(e.target);
+        if (trovato || e.target.closest("a, button, summary")) { e.preventDefault(); e.stopPropagation(); }
+        if (trovato) apriCampo(trovato);
+      }, true);
+      segnaCliccabili(d);
+      // se un campo era già selezionato prima che l'anteprima fosse pronta, si va subito a quel punto
+      var attivo = document.activeElement;
+      if (attivo && (attivo.dataset.campo || attivo.dataset.elenco)) mostraNellAnteprima(sez, attivo.dataset.campo || attivo.dataset.elenco, attivo.dataset.elenco ? +attivo.dataset.i : null);
       sez.campi.forEach(function (c, i) { aggiornaAnteprima(sez, String(i)); });
     });
     var chiudi = $("#anteprima-chiudi");
@@ -633,6 +642,58 @@
       return;
     }
     scriviNelSito(c, d.querySelector(c.sel), v);
+  }
+  // dal sito al pannello: quale campo (sezione, chiave, indice) corrisponde all'elemento toccato
+  function campoDalSito(nodo) {
+    var d = docAnteprima(); if (!d || !nodo || !nodo.closest) return null;
+    var migliore = null, profondita = -1;
+    var prova = function (el, risultato) {
+      if (!el || !el.contains(nodo)) return;
+      var p = 0, x = el; while (x) { p++; x = x.parentElement; }
+      if (p > profondita) { profondita = p; migliore = risultato; }
+    };
+    SEZIONI.forEach(function (sez) {
+      sez.campi.forEach(function (c, i) {
+        if (!c.sel) return;
+        var k = String(i);
+        if (c.t === "lista") {
+          Array.prototype.forEach.call(d.querySelectorAll(c.sel), function (voce, n) {
+            if (c.modo === "punti") return prova(voce, { sez: sez.id, chiave: k + "|" + n + "|testo" });
+            c.sotto.forEach(function (s) {
+              if (s.sel === undefined || s.modo === "alt") return;
+              prova(s.sel ? voce.querySelector(s.sel) : voce, { sez: sez.id, chiave: k + "|" + n + "|" + s.p });
+            });
+          });
+        } else if (c.t === "elenco" && c.modo !== "elenco") {
+          Array.prototype.forEach.call(d.querySelectorAll(c.sel), function (el, n) { prova(el, { sez: sez.id, elenco: k, i: n }); });
+        } else if (c.t === "elenco") {
+          prova(d.querySelector(c.sel), { sez: sez.id, elenco: k, i: 0 });
+        } else if (c.modo !== "alt" && c.modo !== "nessuno") {
+          prova(d.querySelector(c.sel), { sez: sez.id, chiave: k });
+        }
+      });
+    });
+    return migliore;
+  }
+  var campoDaAprire = null;
+  function apriCampo(t) {
+    var attuale = (location.hash.split("/")[1] || "");
+    if (t.sez !== attuale) { campoDaAprire = t; location.hash = "testi/" + t.sez; return; }
+    var el = t.elenco !== undefined ? $$('[data-elenco="' + t.elenco + '"]', app)[t.i] : $('[data-campo="' + t.chiave + '"]', app);
+    if (!el) return;
+    el.scrollIntoView({ block: "center", behavior: "smooth" });
+    setTimeout(function () { el.focus({ preventScroll: true }); if (el.select && el.type !== "file") { var n = el.value.length; try { el.setSelectionRange(n, n); } catch (e) {} } }, 250);
+  }
+  function segnaCliccabili(d) {
+    SEZIONI.forEach(function (sez) {
+      sez.campi.forEach(function (c) {
+        if (!c.sel || c.modo === "alt" || c.modo === "nessuno") return;
+        Array.prototype.forEach.call(d.querySelectorAll(c.sel), function (el) {
+          if (c.t === "lista" && c.modo !== "punti") c.sotto.forEach(function (s) { var x = s.sel ? el.querySelector(s.sel) : null; if (x && s.modo !== "alt") x.setAttribute("data-mc", ""); });
+          else el.setAttribute("data-mc", "");
+        });
+      });
+    });
   }
   var ultimoEvidenziato = null;
   function mostraNellAnteprima(sez, chiave, indice) {
@@ -706,6 +767,7 @@
     if (scroll) window.scrollTo(0, scroll);
     mantieniScroll = null;
     collegaAnteprima(sez);
+    if (campoDaAprire && campoDaAprire.sez === id) { var daAprire = campoDaAprire; campoDaAprire = null; setTimeout(function () { apriCampo(daAprire); }, 50); }
     // toccando un campo, la pagina del sito va a quel punto e lo evidenzia
     $$("[data-campo], [data-elenco]", app).forEach(function (el) {
       var chiave = el.dataset.campo || el.dataset.elenco;

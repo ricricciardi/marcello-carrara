@@ -7,6 +7,8 @@
   "name": "marcello-carrara",
   "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
+  // non cancellare le variabili impostate dal pannello Cloudflare a ogni pubblicazione da GitHub
+  "keep_vars": true,
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
