@@ -102,3 +102,9 @@ Scheda con luogo, anno, superficie, materiali, foto e confronto prima/dopo con c
 - File: `admin/` (interfaccia, copiata in `dist/admin/` dal build), `worker/index.js` (API su `/api/*`), `wrangler.jsonc`.
 - Segreti da impostare su Cloudflare (Settings › Variables and Secrets, tipo "Secret"): `PASSWORD_PANNELLO`, `CHIAVE_SESSIONE` (stringa casuale lunga), `GITHUB_TOKEN` (token GitHub "fine-grained" limitato al repository, permesso Contents: Read and write).
 - Prova in locale: `npx wrangler dev` con un file `.dev.vars` (non va nel repository) che contiene gli stessi tre valori.
+
+## Kit del logo (pannello → Logo)
+Tre versioni (MC; MC Marcello Carrara; MC Marcello Carrara + Coperture e impermeabilizzazioni), ognuna per sfondo chiaro e per sfondo scuro, in `assets/logo/`:
+SVG, PNG trasparente 1600 px, JPG con sfondo, PDF ed EPS vettoriali, PNG 6000 px per la stampa (e l'immagine profilo quadrata per MC), più uno .zip per versione e uno con tutto.
+Le scritte sono convertite in tracciati (font Manrope, stesse proporzioni dell'intestazione del sito), quindi i file si stampano uguali anche dove il font non c'è.
+I file sono nel repository: si rigenerano solo se cambia il logo, con `python3 tools/kit-logo.py` (servono fonttools, uharfbuzz, pillow e rsvg-convert).

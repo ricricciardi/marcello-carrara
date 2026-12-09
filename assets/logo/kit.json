@@ -1,0 +1,447 @@
+{
+ "versioni": [
+  {
+   "id": "mc",
+   "nome": "MC",
+   "temi": [
+    {
+     "id": "chiaro",
+     "nome": "Per sfondo chiaro",
+     "fondo": "#ffffff",
+     "anteprima": "MC-chiaro.svg",
+     "zip": {
+      "file": "MC-chiaro.zip",
+      "byte": 441397,
+      "v": "3b9c0c64"
+     },
+     "file": [
+      {
+       "gruppo": "web",
+       "file": "MC-chiaro.svg",
+       "formato": "SVG",
+       "titolo": "SVG vettoriale",
+       "uso": "Per il sito, per chi fa grafica: si ingrandisce senza perdere qualità.",
+       "byte": 3353,
+       "v": "b86e1346"
+      },
+      {
+       "gruppo": "web",
+       "file": "MC-chiaro-web.png",
+       "formato": "PNG",
+       "titolo": "PNG trasparente 1600×1438 px",
+       "uso": "Per social, email, documenti online: sfondo trasparente.",
+       "byte": 74929,
+       "v": "e60a1c38"
+      },
+      {
+       "gruppo": "web",
+       "file": "MC-chiaro.jpg",
+       "formato": "JPG",
+       "titolo": "JPG con sfondo 2016×1833 px",
+       "uso": "Per Word, WhatsApp, programmi che non gestiscono la trasparenza.",
+       "byte": 133532,
+       "v": "aeb17b02"
+      },
+      {
+       "gruppo": "web",
+       "file": "MC-chiaro-profilo.jpg",
+       "formato": "JPG",
+       "titolo": "Immagine profilo 1080×1080 px",
+       "uso": "Quadrata, per la foto profilo di WhatsApp Business, Facebook, Instagram, Google.",
+       "byte": 47415,
+       "v": "e284d864"
+      },
+      {
+       "gruppo": "stampa",
+       "file": "MC-chiaro.pdf",
+       "formato": "PDF",
+       "titolo": "PDF vettoriale",
+       "uso": "Il formato da mandare alla tipografia: biglietti, volantini, adesivi, cartelli.",
+       "byte": 2793,
+       "v": "5d11982c"
+      },
+      {
+       "gruppo": "stampa",
+       "file": "MC-chiaro.eps",
+       "formato": "EPS",
+       "titolo": "EPS vettoriale",
+       "uso": "Per tipografie e serigrafie che usano programmi più vecchi (furgone, abbigliamento).",
+       "byte": 6680,
+       "v": "97b25b4d"
+      },
+      {
+       "gruppo": "stampa",
+       "file": "MC-chiaro-stampa.png",
+       "formato": "PNG",
+       "titolo": "PNG alta risoluzione 6000×5391 px",
+       "uso": "Immagine grande: a 300 dpi stampa fino a 51 cm di larghezza.",
+       "byte": 391156,
+       "v": "c9694abe"
+      }
+     ]
+    },
+    {
+     "id": "scuro",
+     "nome": "Per sfondo scuro",
+     "fondo": "#4b4b44",
+     "anteprima": "MC-scuro.svg",
+     "zip": {
+      "file": "MC-scuro.zip",
+      "byte": 372442,
+      "v": "c88b1fa0"
+     },
+     "file": [
+      {
+       "gruppo": "web",
+       "file": "MC-scuro.svg",
+       "formato": "SVG",
+       "titolo": "SVG vettoriale",
+       "uso": "Per il sito, per chi fa grafica: si ingrandisce senza perdere qualità.",
+       "byte": 3351,
+       "v": "7208a06a"
+      },
+      {
+       "gruppo": "web",
+       "file": "MC-scuro-web.png",
+       "formato": "PNG",
+       "titolo": "PNG trasparente 1600×1438 px",
+       "uso": "Per social, email, documenti online: sfondo trasparente.",
+       "byte": 61723,
+       "v": "164f2214"
+      },
+      {
+       "gruppo": "web",
+       "file": "MC-scuro.jpg",
+       "formato": "JPG",
+       "titolo": "JPG con sfondo 2016×1833 px",
+       "uso": "Per Word, WhatsApp, programmi che non gestiscono la trasparenza.",
+       "byte": 134011,
+       "v": "f520bc76"
+      },
+      {
+       "gruppo": "web",
+       "file": "MC-scuro-profilo.jpg",
+       "formato": "JPG",
+       "titolo": "Immagine profilo 1080×1080 px",
+       "uso": "Quadrata, per la foto profilo di WhatsApp Business, Facebook, Instagram, Google.",
+       "byte": 47735,
+       "v": "9c605f00"
+      },
+      {
+       "gruppo": "stampa",
+       "file": "MC-scuro.pdf",
+       "formato": "PDF",
+       "titolo": "PDF vettoriale",
+       "uso": "Il formato da mandare alla tipografia: biglietti, volantini, adesivi, cartelli.",
+       "byte": 2785,
+       "v": "1e1e0061"
+      },
+      {
+       "gruppo": "stampa",
+       "file": "MC-scuro.eps",
+       "formato": "EPS",
+       "titolo": "EPS vettoriale",
+       "uso": "Per tipografie e serigrafie che usano programmi più vecchi (furgone, abbigliamento).",
+       "byte": 6628,
+       "v": "d743765f"
+      },
+      {
+       "gruppo": "stampa",
+       "file": "MC-scuro-stampa.png",
+       "formato": "PNG",
+       "titolo": "PNG alta risoluzione 6000×5391 px",
+       "uso": "Immagine grande: a 300 dpi stampa fino a 51 cm di larghezza.",
+       "byte": 335334,
+       "v": "e883372e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mc-nome",
+   "nome": "MC Marcello Carrara",
+   "temi": [
+    {
+     "id": "chiaro",
+     "nome": "Per sfondo chiaro",
+     "fondo": "#ffffff",
+     "anteprima": "MC-Marcello-Carrara-chiaro.svg",
+     "zip": {
+      "file": "MC-Marcello-Carrara-chiaro.zip",
+      "byte": 289482,
+      "v": "e4c8ff02"
+     },
+     "file": [
+      {
+       "gruppo": "web",
+       "file": "MC-Marcello-Carrara-chiaro.svg",
+       "formato": "SVG",
+       "titolo": "SVG vettoriale",
+       "uso": "Per il sito, per chi fa grafica: si ingrandisce senza perdere qualità.",
+       "byte": 12041,
+       "v": "3f274064"
+      },
+      {
+       "gruppo": "web",
+       "file": "MC-Marcello-Carrara-chiaro-web.png",
+       "formato": "PNG",
+       "titolo": "PNG trasparente 1600×434 px",
+       "uso": "Per social, email, documenti online: sfondo trasparente.",
+       "byte": 45180,
+       "v": "cb870ccc"
+      },
+      {
+       "gruppo": "web",
+       "file": "MC-Marcello-Carrara-chiaro.jpg",
+       "formato": "JPG",
+       "titolo": "JPG con sfondo 2016×704 px",
+       "uso": "Per Word, WhatsApp, programmi che non gestiscono la trasparenza.",
+       "byte": 75492,
+       "v": "a71658c2"
+      },
+      {
+       "gruppo": "stampa",
+       "file": "MC-Marcello-Carrara-chiaro.pdf",
+       "formato": "PDF",
+       "titolo": "PDF vettoriale",
+       "uso": "Il formato da mandare alla tipografia: biglietti, volantini, adesivi, cartelli.",
+       "byte": 8471,
+       "v": "4410ad3b"
+      },
+      {
+       "gruppo": "stampa",
+       "file": "MC-Marcello-Carrara-chiaro.eps",
+       "formato": "EPS",
+       "titolo": "EPS vettoriale",
+       "uso": "Per tipografie e serigrafie che usano programmi più vecchi (furgone, abbigliamento).",
+       "byte": 22119,
+       "v": "559f8417"
+      },
+      {
+       "gruppo": "stampa",
+       "file": "MC-Marcello-Carrara-chiaro-stampa.png",
+       "formato": "PNG",
+       "titolo": "PNG alta risoluzione 6000×1627 px",
+       "uso": "Immagine grande: a 300 dpi stampa fino a 51 cm di larghezza.",
+       "byte": 205051,
+       "v": "7caddf29"
+      }
+     ]
+    },
+    {
+     "id": "scuro",
+     "nome": "Per sfondo scuro",
+     "fondo": "#4b4b44",
+     "anteprima": "MC-Marcello-Carrara-scuro.svg",
+     "zip": {
+      "file": "MC-Marcello-Carrara-scuro.zip",
+      "byte": 239969,
+      "v": "7000b20d"
+     },
+     "file": [
+      {
+       "gruppo": "web",
+       "file": "MC-Marcello-Carrara-scuro.svg",
+       "formato": "SVG",
+       "titolo": "SVG vettoriale",
+       "uso": "Per il sito, per chi fa grafica: si ingrandisce senza perdere qualità.",
+       "byte": 12039,
+       "v": "a9f0001d"
+      },
+      {
+       "gruppo": "web",
+       "file": "MC-Marcello-Carrara-scuro-web.png",
+       "formato": "PNG",
+       "titolo": "PNG trasparente 1600×434 px",
+       "uso": "Per social, email, documenti online: sfondo trasparente.",
+       "byte": 34904,
+       "v": "a1e38be8"
+      },
+      {
+       "gruppo": "web",
+       "file": "MC-Marcello-Carrara-scuro.jpg",
+       "formato": "JPG",
+       "titolo": "JPG con sfondo 2016×704 px",
+       "uso": "Per Word, WhatsApp, programmi che non gestiscono la trasparenza.",
+       "byte": 75748,
+       "v": "29483222"
+      },
+      {
+       "gruppo": "stampa",
+       "file": "MC-Marcello-Carrara-scuro.pdf",
+       "formato": "PDF",
+       "titolo": "PDF vettoriale",
+       "uso": "Il formato da mandare alla tipografia: biglietti, volantini, adesivi, cartelli.",
+       "byte": 8461,
+       "v": "326602f2"
+      },
+      {
+       "gruppo": "stampa",
+       "file": "MC-Marcello-Carrara-scuro.eps",
+       "formato": "EPS",
+       "titolo": "EPS vettoriale",
+       "uso": "Per tipografie e serigrafie che usano programmi più vecchi (furgone, abbigliamento).",
+       "byte": 22067,
+       "v": "345f05d4"
+      },
+      {
+       "gruppo": "stampa",
+       "file": "MC-Marcello-Carrara-scuro-stampa.png",
+       "formato": "PNG",
+       "titolo": "PNG alta risoluzione 6000×1627 px",
+       "uso": "Immagine grande: a 300 dpi stampa fino a 51 cm di larghezza.",
+       "byte": 165494,
+       "v": "df10f756"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mc-completo",
+   "nome": "MC Marcello Carrara — Coperture e impermeabilizzazioni",
+   "temi": [
+    {
+     "id": "chiaro",
+     "nome": "Per sfondo chiaro",
+     "fondo": "#ffffff",
+     "anteprima": "MC-Marcello-Carrara-coperture-chiaro.svg",
+     "zip": {
+      "file": "MC-Marcello-Carrara-coperture-chiaro.zip",
+      "byte": 409315,
+      "v": "ae1d724b"
+     },
+     "file": [
+      {
+       "gruppo": "web",
+       "file": "MC-Marcello-Carrara-coperture-chiaro.svg",
+       "formato": "SVG",
+       "titolo": "SVG vettoriale",
+       "uso": "Per il sito, per chi fa grafica: si ingrandisce senza perdere qualità.",
+       "byte": 26565,
+       "v": "2323c272"
+      },
+      {
+       "gruppo": "web",
+       "file": "MC-Marcello-Carrara-coperture-chiaro-web.png",
+       "formato": "PNG",
+       "titolo": "PNG trasparente 1600×342 px",
+       "uso": "Per social, email, documenti online: sfondo trasparente.",
+       "byte": 59904,
+       "v": "cda777c1"
+      },
+      {
+       "gruppo": "web",
+       "file": "MC-Marcello-Carrara-coperture-chiaro.jpg",
+       "formato": "JPG",
+       "titolo": "JPG con sfondo 2016×601 px",
+       "uso": "Per Word, WhatsApp, programmi che non gestiscono la trasparenza.",
+       "byte": 91959,
+       "v": "bdb13364"
+      },
+      {
+       "gruppo": "stampa",
+       "file": "MC-Marcello-Carrara-coperture-chiaro.pdf",
+       "formato": "PDF",
+       "titolo": "PDF vettoriale",
+       "uso": "Il formato da mandare alla tipografia: biglietti, volantini, adesivi, cartelli.",
+       "byte": 17768,
+       "v": "d898a3b2"
+      },
+      {
+       "gruppo": "stampa",
+       "file": "MC-Marcello-Carrara-coperture-chiaro.eps",
+       "formato": "EPS",
+       "titolo": "EPS vettoriale",
+       "uso": "Per tipografie e serigrafie che usano programmi più vecchi (furgone, abbigliamento).",
+       "byte": 48027,
+       "v": "12fc7047"
+      },
+      {
+       "gruppo": "stampa",
+       "file": "MC-Marcello-Carrara-coperture-chiaro-stampa.png",
+       "formato": "PNG",
+       "titolo": "PNG alta risoluzione 6000×1283 px",
+       "uso": "Immagine grande: a 300 dpi stampa fino a 51 cm di larghezza.",
+       "byte": 256853,
+       "v": "ef971463"
+      }
+     ]
+    },
+    {
+     "id": "scuro",
+     "nome": "Per sfondo scuro",
+     "fondo": "#4b4b44",
+     "anteprima": "MC-Marcello-Carrara-coperture-scuro.svg",
+     "zip": {
+      "file": "MC-Marcello-Carrara-coperture-scuro.zip",
+      "byte": 366197,
+      "v": "a23ff9a2"
+     },
+     "file": [
+      {
+       "gruppo": "web",
+       "file": "MC-Marcello-Carrara-coperture-scuro.svg",
+       "formato": "SVG",
+       "titolo": "SVG vettoriale",
+       "uso": "Per il sito, per chi fa grafica: si ingrandisce senza perdere qualità.",
+       "byte": 26563,
+       "v": "e74e62a6"
+      },
+      {
+       "gruppo": "web",
+       "file": "MC-Marcello-Carrara-coperture-scuro-web.png",
+       "formato": "PNG",
+       "titolo": "PNG trasparente 1600×342 px",
+       "uso": "Per social, email, documenti online: sfondo trasparente.",
+       "byte": 52011,
+       "v": "3d1859f4"
+      },
+      {
+       "gruppo": "web",
+       "file": "MC-Marcello-Carrara-coperture-scuro.jpg",
+       "formato": "JPG",
+       "titolo": "JPG con sfondo 2016×601 px",
+       "uso": "Per Word, WhatsApp, programmi che non gestiscono la trasparenza.",
+       "byte": 88715,
+       "v": "6639b2f4"
+      },
+      {
+       "gruppo": "stampa",
+       "file": "MC-Marcello-Carrara-coperture-scuro.pdf",
+       "formato": "PDF",
+       "titolo": "PDF vettoriale",
+       "uso": "Il formato da mandare alla tipografia: biglietti, volantini, adesivi, cartelli.",
+       "byte": 17762,
+       "v": "f0142a22"
+      },
+      {
+       "gruppo": "stampa",
+       "file": "MC-Marcello-Carrara-coperture-scuro.eps",
+       "formato": "EPS",
+       "titolo": "EPS vettoriale",
+       "uso": "Per tipografie e serigrafie che usano programmi più vecchi (furgone, abbigliamento).",
+       "byte": 47985,
+       "v": "cdd2ba14"
+      },
+      {
+       "gruppo": "stampa",
+       "file": "MC-Marcello-Carrara-coperture-scuro-stampa.png",
+       "formato": "PNG",
+       "titolo": "PNG alta risoluzione 6000×1283 px",
+       "uso": "Immagine grande: a 300 dpi stampa fino a 51 cm di larghezza.",
+       "byte": 225442,
+       "v": "5ce02789"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "tutto": {
+  "file": "Logo-MC-Marcello-Carrara.zip",
+  "byte": 2118692,
+  "v": "af72902a"
+ }
+}

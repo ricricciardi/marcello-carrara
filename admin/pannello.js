@@ -256,6 +256,7 @@
     if (h[0] === "testi" && h[1]) return schermataSezione(h[1]);
     if (h[0] === "testi") return schermataTesti();
     if (h[0] === "storico") return schermataStorico();
+    if (h[0] === "logo") return schermataLogo();
     return schermataLavori();
   }
   function barra(titolo, indietro) {
@@ -267,7 +268,8 @@
   function schede(attiva) {
     return '<nav class="schede" aria-label="Cosa vuoi modificare"><div class="schede-gruppo">' +
       '<a href="#lavori" class="' + (attiva === "lavori" ? "attiva" : "") + '"' + (attiva === "lavori" ? ' aria-current="page"' : "") + '>Lavori</a>' +
-      '<a href="#testi" class="' + (attiva === "testi" ? "attiva" : "") + '"' + (attiva === "testi" ? ' aria-current="page"' : "") + '>Testi e foto</a></div></nav>';
+      '<a href="#testi" class="' + (attiva === "testi" ? "attiva" : "") + '"' + (attiva === "testi" ? ' aria-current="page"' : "") + '>Testi e foto</a>' +
+      '<a href="#logo" class="' + (attiva === "logo" ? "attiva" : "") + '"' + (attiva === "logo" ? ' aria-current="page"' : "") + '>Logo</a></div></nav>';
   }
   // orologio con freccia all'indietro: la cronologia delle pubblicazioni
   var ICONA_STORICO = '<svg class="icona-barra" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6M3.5 4v4h4M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -283,6 +285,15 @@
         .then(function (si) { if (si) chiama("POST", "/api/esci", {}).then(function () { mostraAccesso(); }); });
     };
   }
+  // il campo che si sta modificando resta giallo, come il suo punto nell'anteprima, finché se ne sceglie un altro
+  // (vale nei testi e nella scheda del lavoro; nella lista dei lavori lo fa la riga, vedi segnaRigaEvidenziata)
+  app.addEventListener("focusin", function (e) {
+    var t = e.target;
+    if (!t.matches || !t.matches("input, textarea, select") || !t.closest("main.editor") || t.closest("#elenco-lavori")) return;
+    var box = t.closest(".voce-lista, label.spunta, .campo"); if (!box) return;
+    $$(".campo-evidenziato", app).forEach(function (x) { if (x !== box) x.classList.remove("campo-evidenziato"); });
+    box.classList.add("campo-evidenziato");
+  });
   function pagina(html) {
     app.innerHTML = html + '<div id="barra-pubblica"></div>';
     collegaLogo();
@@ -566,6 +577,46 @@
       avvisoPubblica = { tipo: "errore", testo: "<b>Connessione assente.</b> Le modifiche restano su questo telefono: riprova quando c'è rete." };
       disegnaBarraPubblica();
     });
+  }
+
+  // ---------------------------------------------------------------- logo: anteprime e file da scaricare
+  // I file sono già pronti in /assets/logo (li genera tools/kit-logo.py); qui si mostrano e si scaricano.
+  function pesoFile(b) { return b >= 1e6 ? (b / 1e6).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(b / 1e3)) + " KB"; }
+  function linkLogo(x) { return "/assets/logo/" + encodeURIComponent(x.file) + "?v=" + x.v; }
+  function schermataLogo() {
+    pagina(barra("Pannello") + schede("logo") + '<main class="contenuto logo-kit">' + htmlCaricamento("Carico i loghi…") + '</main>'); avviaCaricamento();
+    fetch("/assets/logo/kit.json?t=" + Date.now()).then(function (r) { return r.json(); }).then(function (kit) {
+      var main = $("main.logo-kit"); if (!main) return;
+      main.innerHTML = '<p class="intro-logo">Il logo in tre versioni, per sfondo chiaro e per sfondo scuro. Con <b>Esporta</b> scegli il file giusto per il web o per la tipografia: le scritte sono già convertite in forme, quindi si stampa uguale ovunque.</p>' +
+        '<a class="btn largo" href="' + linkLogo(kit.tutto) + '" download="' + esc(kit.tutto.file) + '">Scarica tutti i loghi (.zip, ' + pesoFile(kit.tutto.byte) + ')</a>' +
+        kit.versioni.map(function (v, iv) {
+          return '<section class="gruppo logo-versione"><h2>' + esc(v.nome) + '</h2><div class="logo-coppia">' + v.temi.map(function (t, it) {
+            return '<figure class="logo-tema"><div class="logo-prova" style="background:' + esc(t.fondo) + '"><img src="' + linkLogo({ file: t.anteprima, v: t.file[0].v }) + '" alt="' + esc(v.nome + ", " + t.nome.toLowerCase()) + '"></div>' +
+              '<figcaption><span>' + esc(t.nome) + '</span><button type="button" class="btn piccolo" data-esporta="' + iv + '|' + it + '">Esporta</button></figcaption></figure>';
+          }).join("") + '</div></section>';
+        }).join("");
+      $$("[data-esporta]", main).forEach(function (b) {
+        b.onclick = function () { var k = b.dataset.esporta.split("|"); esportaLogo(kit.versioni[+k[0]], kit.versioni[+k[0]].temi[+k[1]]); };
+      });
+    }).catch(function () { var main = $("main.logo-kit"); if (main) main.innerHTML = '<div class="avviso errore"><p>I loghi non si caricano: controlla la connessione e riapri questa scheda.</p></div>'; });
+  }
+  function esportaLogo(v, t) {
+    var riga = function (x) {
+      return '<li><a href="' + linkLogo(x) + '" download="' + esc(x.file) + '"><span class="formato-file">' + esc(x.formato) + '</span>' +
+        '<span class="file-testo"><b>' + esc(x.titolo) + '</b><small>' + esc(x.uso) + '</small></span><span class="file-scarica">' + pesoFile(x.byte) + '<br><u>Scarica</u></span></a></li>';
+    };
+    var gruppo = function (g, titolo) { var f = t.file.filter(function (x) { return x.gruppo === g; }); return f.length ? '<h3>' + titolo + '</h3><ul class="file-logo">' + f.map(riga).join("") + '</ul>' : ""; };
+    var d = document.createElement("dialog");
+    d.className = "finestra larga esporta-logo";
+    d.innerHTML = '<form method="dialog"><h2>' + esc(v.nome) + '</h2><p class="sotto-titolo">' + esc(t.nome) + '</p>' +
+      '<div class="logo-prova" style="background:' + esc(t.fondo) + '"><img src="' + linkLogo({ file: t.anteprima, v: t.file[0].v }) + '" alt=""></div>' +
+      gruppo("web", "Per il web") + gruppo("stampa", "Per la stampa") +
+      '<p class="nota-logo">Alla tipografia manda il <b>PDF</b>: se chiedono i colori, il grigio è #4B4B44 e il verde dell\'accento #93C7A1.</p>' +
+      '<div class="finestra-azioni"><button value="no" class="btn secondario">Chiudi</button><a class="btn" href="' + linkLogo(t.zip) + '" download="' + esc(t.zip.file) + '">Scarica tutti questi formati (.zip, ' + pesoFile(t.zip.byte) + ')</a></div></form>';
+    document.body.appendChild(d);
+    d.addEventListener("close", function () { d.remove(); });
+    d.addEventListener("click", function (e) { if (e.target === d) d.close(); });
+    d.showModal();
   }
 
   // ---------------------------------------------------------------- storico delle pubblicazioni
