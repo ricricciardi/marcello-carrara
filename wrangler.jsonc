@@ -1,0 +1,11 @@
+// Configurazione Cloudflare Workers: il sito è statico (cartella dist/ generata da `npm run build`).
+// Più avanti qui si aggiungerà il codice del pannello di Marcello (main), servito sotto /admin.
+{
+  "name": "marcello-carrara",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  }
+}
