@@ -35,7 +35,7 @@
       d.innerHTML = '<form method="dialog">' +
         (o.titolo ? '<h2>' + esc(o.titolo) + '</h2>' : "") +
         (o.testo ? '<p>' + o.testo + '</p>' : "") +
-        '<div class="finestra-azioni">' +
+        '<div class="finestra-azioni' + (o.terzo ? " con-terzo" : "") + '">' +
         (o.annulla === false ? "" : '<button value="no" class="btn secondario">' + esc(o.annulla || "Annulla") + '</button>') +
         '<button value="si" class="btn' + (o.pericolo ? " pericolo-pieno" : "") + '">' + esc(o.conferma || "OK") + '</button>' +
         (o.terzo ? '<button value="terzo" class="btn secondario pericolo-testo">' + esc(o.terzo) + '</button>' : "") +
@@ -563,11 +563,11 @@
       var main = $("main.contenuto"); if (!main) return;
       if (!r.voci) { main.innerHTML = '<div class="avviso errore"><p>' + esc(r.errore || "Storico non disponibile.") + '</p></div>'; return; }
       var data = function (d) { try { return new Date(d).toLocaleString("it-IT", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }); } catch (e) { return d; } };
-      main.innerHTML = '<p style="margin:4px 0 16px;color:var(--testo-2);font-size:15px">Le ultime pubblicazioni, dalla più recente. Quelle fatte dal pannello hanno il riepilogo delle modifiche.</p>' +
+      main.innerHTML = '<p style="margin:4px 0 16px;color:var(--testo-2);font-size:15px">Le pubblicazioni fatte dal pannello, dalla più recente.</p>' +
+        (r.voci.length ? "" : '<p class="caricamento">Nessuna pubblicazione dal pannello, per ora.</p>') +
         r.voci.map(function (v) {
           var righe = v.messaggio.split("\n"), titolo = righe.shift().replace(/^Pannello:\s*/, "");
           var corpo = righe.join("\n").trim();
-          if (!v.pannello) return '<div class="storico-voce tecnica"><div class="storico-testa"><b>Aggiornamento tecnico del sito</b><span>' + esc(data(v.data)) + '</span></div><small>' + esc(titolo) + '</small></div>';
           return '<details class="storico-voce"><summary class="storico-testa"><b>' + esc(titolo) + '</b><span>' + esc(data(v.data)) + '</span></summary>' +
             (corpo ? '<div class="riepilogo">' + riepilogoHtml(testoInRiepilogo(corpo), false) + '</div>' : "") + '</details>';
         }).join("");
