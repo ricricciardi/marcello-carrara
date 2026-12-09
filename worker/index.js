@@ -204,8 +204,8 @@ async function storico(env) {
   const lista = await g("GET", `/commits?sha=${ramo(env)}&per_page=100`);
   return json({
     voci: lista
-      // il pannello scrive "Pannello: N modifiche" (o "Pannello: aggiornamento"); i vecchi salvataggi "Aggiornamento dal pannello"
-      .filter((c) => /^Pannello: (\d+ modific[ah]e?|1 modifica|aggiornamento)\s*(\n|$)/.test(c.commit.message) || /^Aggiornamento dal pannello/.test(c.commit.message))
+      // il pannello scrive "Pannello: N modifiche" seguito dal riepilogo; le pubblicazioni senza riepilogo non dicono nulla e non si mostrano
+      .filter((c) => /^Pannello: \d+ modific(a|he)\s*\n/.test(c.commit.message))
       .slice(0, 40)
       .map((c) => ({ sha: c.sha, data: c.commit.author && c.commit.author.date, messaggio: c.commit.message })),
   });

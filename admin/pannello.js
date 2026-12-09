@@ -252,16 +252,22 @@
     return schermataLavori();
   }
   function barra(titolo, indietro) {
-    return '<header class="barra">' + (indietro ? '<a class="indietro" href="' + indietro + '" aria-label="Indietro">←</a>' : "") +
+    return '<header class="barra' + (indietro ? "" : " principale") + '">' + (indietro ? '<a class="indietro" href="' + indietro + '" aria-label="Indietro">←</a>' : "") +
       LOGO +
-      '<h1>' + esc(titolo) + '</h1>' + (indietro ? "" : '<a href="#storico">Storico</a>') + '<a href="/" target="_blank" rel="noopener">Vedi il sito</a>' +
-      (indietro ? "" : '<button class="link" id="esci">Esci</button>') + '</header>';
+      '<h1>' + esc(titolo) + '</h1>' + (indietro ? "" : '<a href="#storico" class="con-icona">' + ICONA_STORICO + 'Storico</a>') + '<a href="/" target="_blank" rel="noopener" class="con-icona">Vai al sito' + ICONA_FRECCIA + '</a>' +
+      (indietro ? "" : '<button class="link con-icona" id="esci">' + ICONA_ESCI + 'Esci</button>') + '</header>';
   }
   function schede(attiva) {
     return '<nav class="schede" aria-label="Cosa vuoi modificare"><div class="schede-gruppo">' +
       '<a href="#lavori" class="' + (attiva === "lavori" ? "attiva" : "") + '"' + (attiva === "lavori" ? ' aria-current="page"' : "") + '>Lavori</a>' +
       '<a href="#testi" class="' + (attiva === "testi" ? "attiva" : "") + '"' + (attiva === "testi" ? ' aria-current="page"' : "") + '>Testi e foto</a></div></nav>';
   }
+  // orologio con freccia all'indietro: la cronologia delle pubblicazioni
+  var ICONA_STORICO = '<svg class="icona-barra" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6M3.5 4v4h4M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  // freccia verso l'alto a destra: il sito si apre in un'altra scheda
+  var ICONA_FRECCIA = '<svg class="icona-barra" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  // porta con freccia che esce
+  var ICONA_ESCI = '<svg class="icona-barra" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H6.5A1.5 1.5 0 0 0 5 5.5v13A1.5 1.5 0 0 0 6.5 20H14M10 12h10m-3.5-3.5L20 12l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function collegaEsci() {
     var b = $("#esci"); if (!b) return;
     b.onclick = function () {
@@ -615,28 +621,214 @@
     return f ? srcFoto("assets/lavori/" + f.file).replace("/assets/lavori/../", "/assets/") : "";
   }
   function schermataLavori() {
+    var html = barra("Pannello") + schede("lavori") + '<div class="divisa con-schede">' +
+      htmlAnteprima().replace("Anteprima di questa parte del sito", "I lavori sul sito") +
+      '<main class="contenuto editor">' +
+      '<p style="margin:4px 0 16px;color:var(--testo-2);font-size:15px">L\'ordine qui è l\'ordine sul sito: il primo è quello in evidenza. Trascina <span class="maniglia-esempio" aria-hidden="true">' + ICONA_MANIGLIA + '</span> per spostare un lavoro. Spegni un lavoro per toglierlo dal sito senza cancellarlo.</p>' +
+      '<button class="btn largo" id="nuovo" style="margin-bottom:16px">+ Aggiungi un lavoro</button>' +
+      '<div id="elenco-lavori"></div></main></div>';
+    pagina(html);
+    $("#nuovo").onclick = nuovoLavoro;
+    // l'anteprima sta sotto le schede (che restano ferme in alto anche loro)
+    var sch = $(".schede"); if (sch) document.documentElement.style.setProperty("--sopra-anteprima", Math.round(sch.getBoundingClientRect().bottom + window.scrollY) + "px");
+    disegnaElencoLavori();
+    collegaAnteprimaLavori();
+  }
+  // la lista dei lavori (si ridisegna da sola, senza ricaricare l'anteprima)
+  var ICONA_MANIGLIA = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g fill="currentColor"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></g></svg>';
+  function disegnaElencoLavori(evidenzia) {
+    var box = $("#elenco-lavori"); if (!box) return;
     var L = lavori();
-    var html = barra("Pannello") + schede("lavori") + '<main class="contenuto">' +
-      '<p style="margin:4px 0 16px;color:var(--testo-2);font-size:15px">L\'ordine qui è l\'ordine sul sito: il primo è quello in evidenza. Spegni un lavoro per toglierlo dal sito senza cancellarlo.</p>' +
-      '<button class="btn largo" id="nuovo" style="margin-bottom:16px">+ Aggiungi un lavoro</button>';
-    if (!L.length) html += '<p class="vuoto">Nessun lavoro.</p>';
+    var html = L.length ? "" : '<p class="vuoto">Nessun lavoro.</p>';
     L.forEach(function (l, i) {
       var c = copertina(l);
-      html += '<div class="lavoro' + (l.visibile === false ? " spento" : "") + '">' +
+      html += '<div class="lavoro' + (l.visibile === false ? " spento" : "") + '" data-slug="' + esc(l.slug) + '">' +
+        '<button type="button" class="maniglia" data-maniglia="' + i + '" aria-label="Sposta ' + esc(senzaTodo(l.titolo) || "lavoro") + ' (trascina, oppure usa le frecce della tastiera)">' + ICONA_MANIGLIA + '</button>' +
         '<a href="#lavoro/' + encodeURIComponent(l.slug) + '">' + (c ? '<img src="' + esc(c) + '" alt="" loading="lazy">' : '<span class="senza-foto"></span>') + '</a>' +
         '<a href="#lavoro/' + encodeURIComponent(l.slug) + '"><b>' + esc(senzaTodo(l.titolo) || "Lavoro senza titolo") + '</b>' +
         '<small>' + esc(senzaTodo(l.comune)) + (l.provincia ? " (" + esc(l.provincia) + ")" : "") + (l.anno ? ", " + esc(senzaTodo(l.anno)) : "") +
         (JSON.stringify(l).indexOf('"TODO-') >= 0 ? '<span class="etichetta-esempio">da completare</span>' : "") + '</small></a>' +
-        '<div class="lato"><label class="interruttore"><input type="checkbox" data-visibile="' + i + '"' + (l.visibile === false ? "" : " checked") + '><span class="pista"></span></label>' +
+        '<div class="lato"><label class="interruttore"><input type="checkbox" data-visibile="' + i + '"' + (l.visibile === false ? "" : " checked") + ' aria-label="Visibile sul sito"><span class="pista"></span></label>' +
         '<div class="frecce"><button class="icona" data-su="' + i + '" aria-label="Sposta su"' + (i === 0 ? " disabled" : "") + '>↑</button><button class="icona" data-giu="' + i + '" aria-label="Sposta giù"' + (i === L.length - 1 ? " disabled" : "") + '>↓</button></div></div>' +
         '</div>';
     });
-    html += "</main>";
-    pagina(html);
-    $("#nuovo").onclick = nuovoLavoro;
-    $$("[data-visibile]").forEach(function (c) { c.onchange = function () { L[+c.dataset.visibile].visibile = c.checked; salvaBozza(); c.closest(".lavoro").classList.toggle("spento", !c.checked); }; });
-    $$("[data-su]").forEach(function (b) { b.onclick = function () { sposta(L, +b.dataset.su, -1); salvaBozza(); schermataLavori(); }; });
-    $$("[data-giu]").forEach(function (b) { b.onclick = function () { sposta(L, +b.dataset.giu, 1); salvaBozza(); schermataLavori(); }; });
+    box.innerHTML = html;
+    var cambiato = function (slug) { salvaBozza(); disegnaElencoLavori(slug); aggiornaGrigliaAnteprima(slug); };
+    $$("[data-visibile]", box).forEach(function (c) { c.onchange = function () { var l = L[+c.dataset.visibile]; l.visibile = c.checked; cambiato(l.slug); }; });
+    $$("[data-su]", box).forEach(function (b) { b.onclick = function () { var l = L[+b.dataset.su]; sposta(L, +b.dataset.su, -1); cambiato(l.slug); }; });
+    $$("[data-giu]", box).forEach(function (b) { b.onclick = function () { var l = L[+b.dataset.giu]; sposta(L, +b.dataset.giu, 1); cambiato(l.slug); }; });
+    $$("[data-maniglia]", box).forEach(function (m) {
+      m.addEventListener("pointerdown", function (e) { iniziaTrascinamento(e, m.closest(".lavoro")); });
+      // da tastiera: frecce su e giù spostano il lavoro
+      m.addEventListener("keydown", function (e) {
+        if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+        e.preventDefault();
+        var i = +m.dataset.maniglia, l = L[i], d = e.key === "ArrowUp" ? -1 : 1;
+        if (i + d < 0 || i + d >= L.length) return;
+        sposta(L, i, d); cambiato(l.slug);
+        var nuova = $('.lavoro[data-slug="' + l.slug + '"] .maniglia', box); if (nuova) nuova.focus();
+      });
+    });
+    // il lavoro appena spostato o acceso si illumina un attimo, qui e nell'anteprima
+    if (evidenzia) { var r = $('.lavoro[data-slug="' + evidenzia + '"]', box); if (r) { r.classList.add("appena-spostato"); setTimeout(function () { r.classList.remove("appena-spostato"); }, 900); } }
+    $$(".lavoro", box).forEach(function (r) {
+      r.addEventListener("mouseenter", function () { if (!document.body.classList.contains("trascinando")) mostraCardAnteprima(r.dataset.slug); });
+    });
+  }
+
+  // ---------------------------------------------------------------- LAVORI: trascinamento per riordinare
+  // si prende la maniglia (dito o mouse), la riga segue il puntatore, le altre si spostano per farle posto;
+  // l'anteprima del sito cambia mentre si trascina. Vicino ai bordi dello schermo la pagina scorre da sola.
+  function iniziaTrascinamento(e, riga) {
+    if (e.button !== undefined && e.button !== 0) return;
+    e.preventDefault();
+    var box = $("#elenco-lavori"), L = lavori();
+    var righe = $$(".lavoro", box), da = righe.indexOf(riga);
+    var r0 = riga.getBoundingClientRect(), passo = r0.height + 10; // altezza riga + spazio fra le righe
+    var inizioY = e.clientY, scroll0 = window.scrollY, ora = da, ultimoY = e.clientY;
+    var maniglia = e.currentTarget || e.target;
+    try { maniglia.setPointerCapture(e.pointerId); } catch (er) {}
+    riga.classList.add("trascinata"); document.body.classList.add("trascinando");
+    var ordine = function (pos) { var o = L.slice(); var x = o.splice(da, 1)[0]; o.splice(pos, 0, x); return o; };
+    var muovi = function (y) {
+      ultimoY = y;
+      var dy = y - inizioY + (window.scrollY - scroll0);
+      riga.style.transform = "translateY(" + dy + "px)";
+      var pos = Math.max(0, Math.min(righe.length - 1, da + Math.round(dy / passo)));
+      if (pos === ora) return;
+      ora = pos;
+      righe.forEach(function (r, i) {
+        if (i === da) return;
+        var sposto = (da < pos && i > da && i <= pos) ? -passo : (da > pos && i < da && i >= pos) ? passo : 0;
+        r.style.transform = sposto ? "translateY(" + sposto + "px)" : "";
+      });
+      aggiornaGrigliaAnteprima(riga.dataset.slug, ordine(pos));
+    };
+    // scorrimento automatico vicino ai bordi
+    var scorri = null;
+    var bordo = function () {
+      var alto = (($(".anteprima") && window.innerWidth < 1000 && !document.body.classList.contains("senza-anteprima")) ? $(".anteprima").getBoundingClientRect().bottom : ($(".schede") ? $(".schede").getBoundingClientRect().bottom : 0));
+      var basso = window.innerHeight - ($("#barra-pubblica") ? $("#barra-pubblica").getBoundingClientRect().height : 0);
+      var v = ultimoY < alto + 50 ? -10 : ultimoY > basso - 50 ? 10 : 0;
+      if (v) { window.scrollBy(0, v); muovi(ultimoY); }
+      scorri = requestAnimationFrame(bordo);
+    };
+    scorri = requestAnimationFrame(bordo);
+    var sposta2 = function (ev) { muovi(ev.clientY); };
+    var fine = function () {
+      cancelAnimationFrame(scorri);
+      maniglia.removeEventListener("pointermove", sposta2); maniglia.removeEventListener("pointerup", fine); maniglia.removeEventListener("pointercancel", fine);
+      document.body.classList.remove("trascinando");
+      var slug = riga.dataset.slug;
+      if (ora !== da) { S.dati[F.lavori] = ordine(ora); salvaBozza(); }
+      disegnaElencoLavori(ora !== da ? slug : null);
+      aggiornaGrigliaAnteprima(ora !== da ? slug : null);
+    };
+    maniglia.addEventListener("pointermove", sposta2);
+    maniglia.addEventListener("pointerup", fine);
+    maniglia.addEventListener("pointercancel", fine);
+  }
+
+  // ---------------------------------------------------------------- LAVORI: anteprima della griglia del sito
+  // la sezione Lavori della home, ridisegnata con l'ordine e le accensioni della bozza:
+  // i primi 6 si vedono subito, gli altri sono dietro "Mostra altri" (qui si vedono più chiari, dopo una riga)
+  var MOSTRA_LAVORI = 6;
+  function slugGruppo(g) { return g.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""); }
+  function gruppiDelLavoro(l) {
+    var S2 = S.dati[F.servizi], out = [];
+    (l.servizi || []).forEach(function (id) { var s = S2.filter(function (x) { return x.id === id; })[0]; if (s && s.gruppo && out.indexOf(s.gruppo) < 0) out.push(s.gruppo); });
+    return out;
+  }
+  function cardAnteprima(l, i) {
+    var f = (l.foto || [])[0], mq = pieno(l.superficieMq) ? migliaiaN(senzaTodo(l.superficieMq)) + " m²" : "";
+    var mat = (l.materiali || [])[0] ? senzaTodo(l.materiali[0]) : "";
+    if (mat) mat = mat[0].toLowerCase() + mat.slice(1);
+    var riga2 = [mq, mat].filter(Boolean).join(", ");
+    return '<a href="/lavori/' + esc(l.slug) + '/" data-slug="' + esc(l.slug) + '" class="' + (i === 0 ? "in-evidenza" : "") + (i >= MOSTRA_LAVORI ? " mc-oltre" : "") + '" data-gruppi="' + gruppiDelLavoro(l).map(slugGruppo).join(" ") + '">' +
+      '<span class="foto">' + (f ? '<img src="' + esc(srcLavoro(f.file)) + '" alt="" width="900" height="600">' : '<span class="mc-senza-foto">Senza foto</span>') + '</span>' +
+      '<div><h3>' + esc(senzaTodo(l.titolo) || "Lavoro senza titolo") + '</h3><small>' + esc(senzaTodo(l.comune) || "Comune") + ' (' + esc(l.provincia || "PR") + ')' + (pieno(l.anno) ? ", " + esc(senzaTodo(l.anno)) : "") + (riga2 ? "<br>" + esc(riga2) : "") + '</small></div></a>';
+  }
+  function aggiornaGrigliaAnteprima(evidenzia, ordine) {
+    var d = docAnteprima(); if (!d) return;
+    var griglia = d.querySelector(".griglia-lavori"); if (!griglia) return;
+    var V = (ordine || lavori()).filter(function (l) { return l.visibile !== false; });
+    var resto = V.length - MOSTRA_LAVORI;
+    griglia.innerHTML = V.map(function (l, i) {
+      return (i === MOSTRA_LAVORI ? '<p class="mc-separatore">Questi si vedono solo dopo aver toccato «' + (resto === 1 ? "Mostra un altro lavoro" : "Mostra altri " + resto + " lavori") + '»</p>' : "") + cardAnteprima(l, i);
+    }).join("") || '<p class="mc-separatore">Nessun lavoro acceso: la sezione Lavori sul sito resta vuota.</p>';
+    var altri = d.querySelector("[data-mostra-altri]");
+    if (altri) { altri.hidden = resto <= 0; altri.textContent = resto === 1 ? "Mostra un altro lavoro" : "Mostra altri " + resto + " lavori"; }
+    // filtri: i numeri cambiano con i lavori accesi
+    var conta = {};
+    V.forEach(function (l) { gruppiDelLavoro(l).forEach(function (g) { var k = slugGruppo(g); conta[k] = (conta[k] || 0) + 1; }); });
+    var bottoni = d.querySelectorAll(".filtri [data-filtro]"), conNumero = 0;
+    bottoni.forEach(function (b) { if (b.dataset.filtro !== "tutti" && conta[b.dataset.filtro]) conNumero++; });
+    bottoni.forEach(function (b) {
+      var n = b.dataset.filtro === "tutti" ? V.length : (conta[b.dataset.filtro] || 0), sp = b.querySelector("span");
+      if (sp) sp.textContent = n;
+      b.hidden = b.dataset.filtro !== "tutti" && (!n || conNumero < 2);
+      b.setAttribute("aria-pressed", b.dataset.filtro === "tutti" ? "true" : "false");
+    });
+    // il prima/dopo della home è quello del primo lavoro acceso che ce l'ha
+    var pdBox = d.querySelector(".pd-home");
+    if (pdBox) {
+      var pl = V.filter(function (l) { return l.primaDopo && l.primaDopo.prima && l.primaDopo.dopo; })[0];
+      pdBox.hidden = !pl;
+      if (pl) {
+        var imgs = pdBox.querySelectorAll(".pd-area img");
+        if (imgs[0]) { imgs[0].src = srcLavoro(pl.primaDopo.dopo); imgs[0].removeAttribute("srcset"); }
+        if (imgs[1]) { imgs[1].src = srcLavoro(pl.primaDopo.prima); imgs[1].removeAttribute("srcset"); }
+        var h3 = pdBox.querySelector(".pd-testo h3"); if (h3) h3.textContent = senzaTodo(pl.titolo) || "Lavoro senza titolo";
+        var pp = pdBox.querySelector(".pd-testo p"), pt = pp && pp.querySelector(".pd-t");
+        if (pp && pt) { while (pp.firstChild && pp.firstChild !== pt) pp.removeChild(pp.firstChild); pp.insertBefore(d.createTextNode((senzaTodo(pl.comune) || "Comune") + " (" + (pl.provincia || "PR") + ")" + (pieno(pl.anno) ? ", " + senzaTodo(pl.anno) : "") + ". "), pt); }
+        var a = pdBox.querySelector(".pd-testo a"); if (a) a.setAttribute("href", "/lavori/" + pl.slug + "/");
+      }
+    }
+    if (evidenzia) mostraCardAnteprima(evidenzia);
+  }
+  function mostraCardAnteprima(slug) {
+    var d = docAnteprima(); if (!d) return;
+    var c = d.querySelector('.griglia-lavori a[data-slug="' + slug + '"]');
+    if (c) mostraElemento(c);
+    else if (ultimoEvidenziato) { ultimoEvidenziato.classList.remove("mc-evidenza"); ultimoEvidenziato = null; } // lavoro spento: non c'è sul sito
+  }
+  function collegaAnteprimaLavori() {
+    anteprima = $("#anteprima-frame"); if (!anteprima) return;
+    ultimoEvidenziato = null;
+    anteprima.addEventListener("load", function () {
+      var d = docAnteprima(); if (!d) return;
+      var st = d.createElement("style");
+      st.textContent = "[data-rivela]{opacity:1!important;transform:none!important}" +
+        ".mc-evidenza{outline:3px solid #ffc400!important;outline-offset:4px;border-radius:4px;box-shadow:0 0 0 9px rgba(255,196,0,.28)!important}" +
+        ".griglia-lavori a{cursor:pointer}.griglia-lavori a.mc-oltre{opacity:.45}" +
+        ".mc-separatore{grid-column:1/-1;margin:4px 0;padding:12px 0 0;border-top:2px dashed currentColor;color:inherit;opacity:.85;font:600 15px/1.4 system-ui,sans-serif}" +
+        ".mc-senza-foto{display:grid;place-items:center;aspect-ratio:3/2;background:#e4e4de;border-radius:8px;color:#6b6b63;font:600 14px system-ui,sans-serif}" +
+        ".filtri{pointer-events:none}[data-mostra-altri]{pointer-events:none}html{scroll-behavior:smooth}";
+      d.head.appendChild(st);
+      soloLaParte(d, "grigliaLavori");
+      // toccando una card nell'anteprima si va al lavoro nella lista
+      d.addEventListener("click", function (e) {
+        var a = e.target.closest && e.target.closest("a, button"); if (a) { e.preventDefault(); e.stopPropagation(); }
+        var c = e.target.closest && e.target.closest(".griglia-lavori a[data-slug]"); if (!c) return;
+        var r = $('#elenco-lavori .lavoro[data-slug="' + c.dataset.slug + '"]'); if (!r) return;
+        r.scrollIntoView({ block: "center", behavior: "smooth" });
+        r.classList.add("appena-spostato"); setTimeout(function () { r.classList.remove("appena-spostato"); }, 900);
+        mostraElemento(c);
+      }, true);
+      aggiornaGrigliaAnteprima();
+      // si parte dai filtri e dalle card (il titolo della sezione non cambia da qui)
+      var s = d.querySelector(".strumenti-lavori"); if (s) d.defaultView.scrollTo(0, s.getBoundingClientRect().top + d.defaultView.scrollY - 16);
+    });
+    collegaFormatoAnteprima();
+    var tutto = $("#anteprima-tutto");
+    if (tutto) tutto.onclick = function () {
+      var d = docAnteprima(); if (!d) return;
+      var intero = d.documentElement.classList.toggle("mc-tutto");
+      tutto.textContent = intero ? "Solo i lavori" : "Mostra tutto il sito";
+      if (intero) { var s = d.getElementById("lavori"); if (s) s.scrollIntoView(); }
+    };
+    var chiudi = $("#anteprima-chiudi");
+    if (chiudi) chiudi.onclick = function () { document.body.classList.toggle("senza-anteprima"); chiudi.textContent = document.body.classList.contains("senza-anteprima") ? "Mostra" : "Nascondi"; };
   }
   function sposta(arr, i, d) { var j = i + d; if (j < 0 || j >= arr.length) return; var x = arr[i]; arr[i] = arr[j]; arr[j] = x; }
 
@@ -941,6 +1133,7 @@
     apertura: { mostra: [".top", ".hero"] },
     servizi: { mostra: [".top", "#servizi"], menu: true },
     lavori: { mostra: [".top", "#lavori"], menu: true },
+    grigliaLavori: { mostra: ["#lavori"] },
     chi: { mostra: [".top", "#chi"], menu: true },
     zone: { mostra: [".top", "#zone"], nascondi: ["#faq"], menu: true },
     faq: { mostra: ["#zone"], nascondi: ["#zone > .wrap > .due-col:first-child"] },
