@@ -623,6 +623,8 @@
 
   // ---------------------------------------------------------------- LAVORI: elenco
   function lavori() { return S.dati[F.lavori]; }
+  // il blocco prima/dopo della home mostra il primo lavoro acceso che ha tutte e due le foto del confronto
+  function lavoroPdHome(L) { return (L || lavori()).filter(function (l) { return l.visibile !== false && l.primaDopo && l.primaDopo.prima && l.primaDopo.dopo; })[0] || null; }
   function copertina(l) {
     var f = l.foto && l.foto[0];
     return f ? srcFoto("assets/lavori/" + f.file).replace("/assets/lavori/../", "/assets/") : "";
@@ -645,7 +647,7 @@
   var ICONA_MANIGLIA = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g fill="currentColor"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></g></svg>';
   function disegnaElencoLavori(evidenzia) {
     var box = $("#elenco-lavori"); if (!box) return;
-    var L = lavori();
+    var L = lavori(), pdHome = lavoroPdHome(L);
     var html = L.length ? "" : '<p class="vuoto">Nessun lavoro.</p>';
     L.forEach(function (l, i) {
       var c = copertina(l);
@@ -654,7 +656,8 @@
         '<a href="#lavoro/' + encodeURIComponent(l.slug) + '">' + (c ? '<img src="' + esc(c) + '" alt="" loading="lazy">' : '<span class="senza-foto"></span>') + '</a>' +
         '<a href="#lavoro/' + encodeURIComponent(l.slug) + '"><b>' + esc(senzaTodo(l.titolo) || "Lavoro senza titolo") + '</b>' +
         '<small>' + esc(senzaTodo(l.comune)) + (l.provincia ? " (" + esc(l.provincia) + ")" : "") + (l.anno ? ", " + esc(senzaTodo(l.anno)) : "") +
-        (JSON.stringify(l).indexOf('"TODO-') >= 0 ? '<span class="etichetta-esempio">da completare</span>' : "") + '</small></a>' +
+        (JSON.stringify(l).indexOf('"TODO-') >= 0 ? '<span class="etichetta-esempio">da completare</span>' : "") +
+        (l === pdHome ? '<span class="etichetta-pd" title="Il confronto prima/dopo di questo lavoro si vede anche in home">Prima/dopo in home</span>' : "") + '</small></a>' +
         '<div class="lato"><label class="interruttore"><input type="checkbox" data-visibile="' + i + '"' + (l.visibile === false ? "" : " checked") + ' aria-label="Visibile sul sito"><span class="pista"></span></label>' +
         '<div class="frecce"><button class="icona" data-su="' + i + '" aria-label="Sposta su"' + (i === 0 ? " disabled" : "") + '>↑</button><button class="icona" data-giu="' + i + '" aria-label="Sposta giù"' + (i === L.length - 1 ? " disabled" : "") + '>↓</button></div></div>' +
         '</div>';
@@ -676,8 +679,7 @@
         var nuova = $('.lavoro[data-slug="' + l.slug + '"] .maniglia', box); if (nuova) nuova.focus();
       });
     });
-    // il lavoro appena spostato o acceso si illumina un attimo, qui e nell'anteprima
-    if (evidenzia) { var r = $('.lavoro[data-slug="' + evidenzia + '"]', box); if (r) { r.classList.add("appena-spostato"); setTimeout(function () { r.classList.remove("appena-spostato"); }, 900); } }
+    segnaRigaEvidenziata();
     $$(".lavoro", box).forEach(function (r) {
       r.addEventListener("mouseenter", function () { if (!document.body.classList.contains("trascinando")) mostraCardAnteprima(r.dataset.slug); });
     });
@@ -781,6 +783,7 @@
     if (pdBox) {
       var pl = V.filter(function (l) { return l.primaDopo && l.primaDopo.prima && l.primaDopo.dopo; })[0];
       pdBox.hidden = !pl;
+      pdBox.dataset.slug = pl ? pl.slug : "";
       if (pl) {
         var imgs = pdBox.querySelectorAll(".pd-area img");
         if (imgs[0]) { imgs[0].src = srcLavoro(pl.primaDopo.dopo); imgs[0].removeAttribute("srcset"); }
@@ -793,15 +796,21 @@
     }
     if (evidenzia) mostraCardAnteprima(evidenzia);
   }
+  // il lavoro evidenziato in giallo nell'anteprima resta giallo anche nella lista, finché non se ne evidenzia un altro
+  var lavoroEvidenziato = null;
   function mostraCardAnteprima(slug) {
     var d = docAnteprima(); if (!d) return;
     var c = d.querySelector('.griglia-lavori a[data-slug="' + slug + '"]');
-    if (c) mostraElemento(c);
-    else if (ultimoEvidenziato) { ultimoEvidenziato.classList.remove("mc-evidenza"); ultimoEvidenziato = null; } // lavoro spento: non c'è sul sito
+    if (c) { mostraElemento(c); lavoroEvidenziato = slug; }
+    else { if (ultimoEvidenziato) { ultimoEvidenziato.classList.remove("mc-evidenza"); ultimoEvidenziato = null; } lavoroEvidenziato = null; } // lavoro spento: non c'è sul sito
+    segnaRigaEvidenziata();
+  }
+  function segnaRigaEvidenziata() {
+    $$("#elenco-lavori .lavoro").forEach(function (r) { r.classList.toggle("evidenziato", !!lavoroEvidenziato && r.dataset.slug === lavoroEvidenziato); });
   }
   function collegaAnteprimaLavori() {
     anteprima = $("#anteprima-frame"); if (!anteprima) return;
-    ultimoEvidenziato = null;
+    ultimoEvidenziato = null; lavoroEvidenziato = null;
     anteprima.addEventListener("load", function () {
       var d = docAnteprima(); if (!d) return;
       var st = d.createElement("style");
@@ -810,17 +819,20 @@
         ".griglia-lavori a{cursor:pointer}.griglia-lavori a.mc-oltre{opacity:.45}" +
         ".mc-separatore{grid-column:1/-1;margin:4px 0;padding:12px 0 0;border-top:2px dashed currentColor;color:inherit;opacity:.85;font:600 15px/1.4 system-ui,sans-serif}" +
         ".mc-senza-foto{display:grid;place-items:center;aspect-ratio:3/2;background:#e4e4de;border-radius:8px;color:#6b6b63;font:600 14px system-ui,sans-serif}" +
+        ".pd-home{cursor:pointer}.pd-home:hover{outline:2px dashed #ffc400;outline-offset:6px;border-radius:6px}.pd-home .pd-area{pointer-events:none}" +
         ".filtri{pointer-events:none}[data-mostra-altri]{pointer-events:none}html{scroll-behavior:smooth}";
       d.head.appendChild(st);
       soloLaParte(d, "grigliaLavori");
       // toccando una card nell'anteprima si va al lavoro nella lista
       d.addEventListener("click", function (e) {
         var a = e.target.closest && e.target.closest("a, button"); if (a) { e.preventDefault(); e.stopPropagation(); }
+        // il prima/dopo della home: si apre il lavoro che lo riempie
+        var pdh = e.target.closest && e.target.closest(".pd-home");
+        if (pdh && pdh.dataset.slug) { e.preventDefault(); e.stopPropagation(); location.hash = "lavoro/" + encodeURIComponent(pdh.dataset.slug); return; }
         var c = e.target.closest && e.target.closest(".griglia-lavori a[data-slug]"); if (!c) return;
         var r = $('#elenco-lavori .lavoro[data-slug="' + c.dataset.slug + '"]'); if (!r) return;
         r.scrollIntoView({ block: "center", behavior: "smooth" });
-        r.classList.add("appena-spostato"); setTimeout(function () { r.classList.remove("appena-spostato"); }, 900);
-        mostraElemento(c);
+        mostraCardAnteprima(c.dataset.slug);
       }, true);
       aggiornaGrigliaAnteprima();
       // si parte dai filtri e dalle card (il titolo della sezione non cambia da qui)
@@ -993,7 +1005,7 @@
         return '<label class="spunta"><input type="checkbox" data-servizio="' + esc(s.id) + '"' + ((l.servizi || []).indexOf(s.id) >= 0 ? " checked" : "") + '><span class="spunta-nome">' + esc(s.nome || "Senza nome") + '</span><span class="conta-spunta" data-conta="' + esc(s.id) + '">' + esc(testoConteggio(lavoriConServizio(s.id))) + '</span></label>';
       }).join("") + '</div><a class="link-sezione" href="#testi/servizi" data-vai-lavorazioni>Aggiungi, togli o rinomina le lavorazioni ›</a></div>' +
       '<div class="gruppo"><h2>Foto <small style="font-weight:500;color:var(--testo-2)">(massimo 6, la prima è la copertina)</small></h2><div class="foto-griglia" id="foto"></div></div>' +
-      '<div class="gruppo"><h2>Prima e dopo</h2><label class="interruttore" style="font-size:16px;color:var(--testo)"><input type="checkbox" id="pd"' + (l.primaDopo ? " checked" : "") + '><span class="pista"></span>Mostra il confronto prima/dopo</label><div id="pd-foto" style="margin-top:14px"></div></div>' +
+      '<div class="gruppo"><h2>Prima e dopo</h2><label class="interruttore" style="font-size:16px;color:var(--testo)"><input type="checkbox" id="pd"' + (l.primaDopo ? " checked" : "") + '><span class="pista"></span>Mostra il confronto prima/dopo</label><p class="nota-pd" id="pd-nota" hidden></p><div id="pd-foto" style="margin-top:14px"></div></div>' +
       '<div class="piede-editor"><a class="btn secondario" href="#lavori">Fatto</a><button class="btn pericolo" id="elimina">Elimina questo lavoro</button></div>' +
       '</main></div>';
     pagina(html);
@@ -1057,6 +1069,9 @@
     };
     disegnaFotoLavoro(l);
     disegnaPrimaDopo(l);
+    aggiornaNotaPd(l);
+    var ed = $("main.editor", app);
+    ed.addEventListener("change", function () { aggiornaNotaPd(l); });
     $("#pd").onchange = function (e) {
       if (e.target.checked) l.primaDopo = { prima: "", dopo: "", alt: "La stessa copertura prima e dopo l'intervento" };
       else delete l.primaDopo;
@@ -1103,7 +1118,20 @@
     });
     $$("[data-prima]", box).forEach(function (b) { b.onclick = function () { sposta(foto, +b.dataset.prima, -1); salvaBozza(); disegnaFotoLavoro(l); aggiornaLavoroAnteprima(l); }; });
   }
+  // sotto l'interruttore del prima/dopo: dice se questo confronto è quello che si vede in home, e come farlo diventare
+  function aggiornaNotaPd(l) {
+    var p = $("#pd-nota"); if (!p) return;
+    var h = lavoroPdHome(), t = "";
+    if (!l.primaDopo) t = "";
+    else if (l.visibile === false) t = "Il lavoro è spento: il confronto non si vede sul sito.";
+    else if (!l.primaDopo.prima || !l.primaDopo.dopo) t = "Aggiungi tutte e due le foto: solo allora il confronto si vede sul sito.";
+    else if (h === l) t = "Questo confronto si vede anche in home, perché è il primo lavoro acceso con il prima/dopo.";
+    else if (h) t = "In home si vede il prima/dopo di \u201c" + (senzaTodo(h.titolo) || "un altro lavoro") + "\u201d: per mostrare questo, sposta il lavoro più in alto nella lista.";
+    p.textContent = t; p.hidden = !t;
+    p.classList.toggle("in-home", h === l);
+  }
   function disegnaPrimaDopo(l) {
+    aggiornaNotaPd(l);
     var box = $("#pd-foto");
     if (!l.primaDopo) { box.innerHTML = ""; return; }
     var pd = l.primaDopo;
@@ -1177,7 +1205,7 @@
     { id: "lavori", nome: "Sezione lavori", nota: "Titolo e scritte della sezione (i lavori si gestiscono nella scheda Lavori)", campi: [
       { f: T, p: "header.menu.lavori", l: "Voce nel menu in alto", sel: ".top .nav a[href='/#lavori']", nota: "Il nome di questa sezione nel menu del sito (si vede sul computer)." },
       { f: T, p: "lavori.titolo", l: "Titolo", sel: "#lavori .testata h2" },
-      { f: T, p: "lavori.primaDopoTesto", l: "Testo accanto al prima/dopo", t: "area", sel: "#lavori .pd-t" },
+      { f: T, p: "lavori.primaDopoTesto", l: "Testo accanto al prima/dopo", t: "area", sel: "#lavori .pd-t", nota: "Vale per qualsiasi lavoro finisca in home: è il primo lavoro acceso con il prima/dopo, nell'ordine della scheda Lavori." },
       { f: T, p: "lavori.primaDopoLink", l: "Link accanto al prima/dopo", sel: "#lavori .pd-testo a" },
       { f: T, p: "lavori.mostraAltri", l: "Pulsante \"mostra altri\"", sel: "#lavori [data-mostra-altri]" },
     ] },
