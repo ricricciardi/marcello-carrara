@@ -216,7 +216,7 @@ const STRATI = [
   ["barriera", "coibentazione"],
   ["massetto", null],
   ["soletta", null],
-].map(([cls, id], i) => [cls, T.servizi.strati[i], id]);
+].map(([cls, id], i) => [cls, T.servizi.strati[i], SERVIZI.some((s) => s.id === id) ? id : null]); // se il servizio è stato tolto, niente link
 const sezioneTetto = () => `<div class="sezione" role="img" aria-label="Sezione di un tetto piano: ${esc(T.servizi.strati.join(", ").toLowerCase())}">
 ${STRATI.map(([cls, label, id], i) => { const k = `style="--k:${STRATI.length - 1 - i}"`; return `  <div class="strato ${cls}" ${k}></div>${id ? `<a class="l" href="#${id}" ${k}>${esc(label)}</a>` : `<span class="l" ${k}>${esc(label)}</span>`}`; }).join("\n")}
 </div>`;
@@ -226,7 +226,9 @@ function paginaLavoro(l) {
   const luogo = `${clean(l.comune)} (${l.provincia})`;
   const pieno = `${clean(l.titolo)} a ${luogo}`;
   const title = pieno.length <= 40 ? `${pieno} | Marcello Carrara` : pieno; // oltre ~60 caratteri Google taglia il titolo
-  const desc = `${clean(l.titolo)} a ${luogo}${l.paese === "CH" ? ", Svizzera" : ""}: ${migliaiaN(clean(l.superficieMq))} m², ${l.materiali.map((m) => (/^[A-Z][a-zà-ù]/.test(m) ? m[0].toLowerCase() + m.slice(1) : m)).join(", ")}. Lavoro realizzato da Marcello Carrara.`;
+  // descrizione per Google con i soli dati presenti (superficie e materiali possono mancare)
+  const dati = [clean(l.superficieMq) ? `${migliaiaN(clean(l.superficieMq))} m²` : "", ...(l.materiali || []).map((m) => (/^[A-Z][a-zà-ù]/.test(m) ? m[0].toLowerCase() + m.slice(1) : m))].filter(Boolean);
+  const desc = `${clean(l.titolo)} a ${luogo}${l.paese === "CH" ? ", Svizzera" : ""}${dati.length ? ": " + dati.join(", ") : ""}. Lavoro realizzato da Marcello Carrara.`;
   const canonical = url(`/lavori/${l.slug}/`);
   const graph = [
     {
@@ -252,6 +254,8 @@ function paginaLavoro(l) {
   ];
   const w = `lavoro ${l.slug}`;
   const voce = (k, val) => `<div><dt>${k}</dt><dd>${val}</dd></div>`;
+  // un dato vuoto non lascia righe vuote: la voce (o il blocco) non compare
+  const c = (x) => String(clean(x) ?? "").trim() !== "";
   return `${head({ title, desc, canonical, noindex: isEsempio(l) || hasTodo(l), extra: ld(graph) })}
 <main id="main" class="wrap job chiaro" data-tema="chiaro">
   <a class="torna" href="/#lavori">${esc(T.schedaLavoro.torna)}</a>
@@ -259,16 +263,16 @@ function paginaLavoro(l) {
   <h1>${v(l.titolo, w)} a ${v(l.comune, w)} (${esc(l.provincia)})</h1>
   <dl class="scheda">
     ${voce("Luogo", `${v(l.comune, w)} (${esc(l.provincia)}), ${paese(l.paese)}`)}
-    ${voce("Anno", v(l.anno, w))}
-    ${voce("Tipo di copertura", esc(l.tipologia))}
-    ${voce("Superficie", `${isTodo(l.superficieMq) ? v(l.superficieMq, w) : migliaiaN(clean(l.superficieMq))} m²`)}
-    ${clean(l.durataGiorni) ? voce("Durata del cantiere", `${v(l.durataGiorni, w)} giorni`) : ""}
-    ${voce("Materiali", l.materiali.map(esc).join(", "))}
+    ${c(l.anno) ? voce("Anno", v(l.anno, w)) : ""}
+    ${c(l.tipologia) ? voce("Tipo di copertura", esc(clean(l.tipologia))) : ""}
+    ${c(l.superficieMq) ? voce("Superficie", `${isTodo(l.superficieMq) ? v(l.superficieMq, w) : migliaiaN(clean(l.superficieMq))} m²`) : ""}
+    ${c(l.durataGiorni) ? voce("Durata del cantiere", `${v(l.durataGiorni, w)} giorni`) : ""}
+    ${(l.materiali || []).length ? voce("Materiali", l.materiali.map(esc).join(", ")) : ""}
   </dl>
-  <p class="testo">${v(l.descrizione, w)}</p>
-  ${l.primaDopo ? primaDopo(l.primaDopo) : ""}
-  <p>Lavorazioni: ${l.servizi.map((s) => `<a href="/#${s}">${esc(servizioNome(s))}</a>`).join(", ")}</p>
-  <div class="gallery">${l.foto.map((f) => `<figure><img src="/assets/lavori/${esc(f.file)}" alt="${esc(clean(f.alt))}" loading="lazy" width="800" height="600"><figcaption>${v(f.alt, w)}</figcaption></figure>`).join("")}</div>
+  ${c(l.descrizione) ? `<p class="testo">${v(l.descrizione, w)}</p>` : ""}
+  ${l.primaDopo && l.primaDopo.prima && l.primaDopo.dopo ? primaDopo(l.primaDopo) : ""}
+  ${(l.servizi || []).length ? `<p>Lavorazioni: ${l.servizi.map((s) => `<a href="/#${s}">${esc(servizioNome(s))}</a>`).join(", ")}</p>` : ""}
+  ${(l.foto || []).length ? `<div class="gallery">${l.foto.map((f) => `<figure><img src="/assets/lavori/${esc(f.file)}" alt="${esc(clean(f.alt))}" loading="lazy" width="800" height="600"><figcaption>${v(f.alt, w)}</figcaption></figure>`).join("")}</div>` : ""}
   <a class="btn" href="/#contatti">${esc(T.schedaLavoro.pulsante)}</a>
 </main>
 ${foot()}`;
@@ -281,10 +285,10 @@ const primaDopo = (pd, cls = "") => `<figure class="pd ${cls}" style="--pos:50%"
     <label class="pd-cursore"><span class="hp">Sposta per confrontare prima e dopo</span><input type="range" min="0" max="100" value="50"></label>
   </figure>`;
 function primaDopoHome() {
-  const l = LAVORI.find((x) => x.primaDopo);
+  const l = LAVORI.find((x) => x.primaDopo && x.primaDopo.prima && x.primaDopo.dopo);
   if (!l) return "";
   return `<div class="pd-home">${primaDopo(l.primaDopo)}
-    <div class="pd-testo"><h3>${v(l.titolo, "lavoro " + l.slug)}</h3><p>${v(l.comune, "lavoro " + l.slug)} (${esc(l.provincia)}), ${v(l.anno, "lavoro " + l.slug)}. <span class="pd-t">${esc(T.lavori.primaDopoTesto)}</span></p><a href="/lavori/${l.slug}/">${esc(T.lavori.primaDopoLink)}</a></div>
+    <div class="pd-testo"><h3>${v(l.titolo, "lavoro " + l.slug)}</h3><p>${v(l.comune, "lavoro " + l.slug)} (${esc(l.provincia)})${clean(l.anno) ? `, ${v(l.anno, "lavoro " + l.slug)}` : ""}. <span class="pd-t">${esc(T.lavori.primaDopoTesto)}</span></p><a href="/lavori/${l.slug}/">${esc(T.lavori.primaDopoLink)}</a></div>
   </div>`;
 }
 
@@ -301,7 +305,7 @@ function lavoriGriglia() {
   const minuscola = (t) => (t ? t[0].toLowerCase() + t.slice(1) : "");
   const card = (l, i) => `<a href="/lavori/${l.slug}/" data-rivela style="--i:${i % 3}" class="${i === 0 ? "in-evidenza" : ""}" data-gruppi="${gruppiDi(l).map(slugG).join(" ")}"${i >= MOSTRA ? " data-oltre" : ""}>
     <span class="foto"><img src="/assets/lavori/${esc(l.foto[0].file)}" alt="${esc(clean(l.foto[0].alt))}" loading="lazy" width="900" height="600"></span>
-    <div><h3>${v(l.titolo, "lavoro " + l.slug)}</h3><small>${v(l.comune, "lavoro " + l.slug)} (${esc(l.provincia)}), ${v(l.anno, "lavoro " + l.slug)}${mq(l) ? `<br>${mq(l)}, ${esc(minuscola(l.materiali[0] || ""))}` : ""}</small></div>
+    <div><h3>${v(l.titolo, "lavoro " + l.slug)}</h3><small>${v(l.comune, "lavoro " + l.slug)} (${esc(l.provincia)})${clean(l.anno) ? `, ${v(l.anno, "lavoro " + l.slug)}` : ""}${mq(l) || l.materiali[0] ? `<br>${[mq(l), esc(minuscola(l.materiali[0] || ""))].filter(Boolean).join(", ")}` : ""}</small></div>
   </a>`;
   return `<div class="strumenti-lavori">
     <div class="filtri" role="group" aria-label="Filtra per lavorazione"><button type="button" data-filtro="tutti" aria-pressed="true">Tutti <span>${LAVORI.length}</span></button>${gruppi.length > 1 ? gruppi.map((g) => `<button type="button" data-filtro="${slugG(g)}" aria-pressed="false">${esc(g)} <span>${conta(g)}</span></button>`).join("") : ""}</div>
@@ -400,7 +404,7 @@ function home() {
   <h1><span class="h1-parola">${esc(A.titoloEvidenza)}</span> ${esc(A.titoloResto)}</h1>
   <p class="lead">${esc(A.testo)}</p>
   <div class="cta"><a class="btn" href="#contatti">${esc(A.pulsantePrincipale)}</a><a class="btn contorno" href="#lavori">${esc(A.pulsanteSecondario)}</a></div>
-  <ul class="fatti">${A.punti.map((p) => `<li>${p.evidenza ? `<b>${esc(p.testo)}</b>` : esc(p.testo)}</li>`).join("")}</ul>
+  <ul class="fatti">${A.punti.filter((p) => String(p.testo || "").trim()).map((p) => `<li>${p.evidenza ? `<b>${esc(p.testo)}</b>` : esc(p.testo)}</li>`).join("")}</ul>
 </div></section>
 
 <section id="servizi" class="sez chiaro"><div class="wrap">
@@ -430,7 +434,7 @@ ${S.ambiti.map((a, i) => `    <article class="ambito" data-rivela style="--i:${i
   <div data-rivela style="--i:1">
     <h2>${esc(CHI.titolo)}</h2>
     ${CHI.paragrafi.map((p) => `<p>${vt(p, "chi")}</p>`).join("")}
-    <dl class="chi-fatti">${CHI.fatti.map((f) => `<div><dt>${v(f.valore, "chi.fatti")}</dt><dd>${esc(f.etichetta)}</dd></div>`).join("")}</dl>
+    <dl class="chi-fatti">${CHI.fatti.filter((f) => String(clean(f.valore) ?? "").trim()).map((f) => `<div><dt>${v(f.valore, "chi.fatti")}</dt><dd>${esc(f.etichetta)}</dd></div>`).join("")}</dl>
   </div>
 </div></section>
 
@@ -532,6 +536,20 @@ const copyDir = (src, dst) => {
 };
 copyDir(path.join(ROOT, "assets"), path.join(DIST, "assets"));
 copyDir(path.join(ROOT, "admin"), path.join(DIST, "admin")); // pannello di Marcello (le sue API sono in worker/index.js)
+// il pannello usa lo stesso logo animato del sito: disegno e animazioni si prendono da qui, una sola fonte
+{
+  const css = fs.readFileSync(path.join(ROOT, "assets/style.css"), "utf8");
+  const inizio = css.indexOf(".lg-copertura,.lg-lettere{");
+  let fine = inizio;
+  for (const m of css.slice(inizio).matchAll(/@keyframes lg-[a-z]+\{/g)) {
+    let k = inizio + m.index + m[0].length, d = 1;
+    while (d) { if (css[k] === "{") d++; else if (css[k] === "}") d--; k++; }
+    fine = Math.max(fine, k);
+  }
+  const fPannelloCss = path.join(DIST, "admin", "pannello.css"), fPannelloJs = path.join(DIST, "admin", "pannello.js");
+  fs.writeFileSync(fPannelloCss, fs.readFileSync(fPannelloCss, "utf8").replace("/*__LOGO_CSS__*/", css.slice(inizio, fine)));
+  fs.writeFileSync(fPannelloJs, fs.readFileSync(fPannelloJs, "utf8").replace('"__LOGO_SVG__"', JSON.stringify(LOGO_HEADER)));
+}
 
 fs.writeFileSync(path.join(DIST, "index.html"), home());
 fs.mkdirSync(path.join(DIST, "privacy"), { recursive: true });

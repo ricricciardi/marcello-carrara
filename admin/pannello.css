@@ -9,7 +9,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 /* barra in alto: logo MC, titolo, link */
 .barra{position:sticky;top:0;z-index:10;background:var(--grey);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:12px;min-height:54px}
-.barra .logo{width:34px;height:auto;flex:none;display:block}
+.barra .logo-anim{width:34px;height:30px;flex:none;display:block;overflow:visible;cursor:pointer}
+.accesso .logo-anim{width:72px;height:63px;display:block;margin:0 auto 14px;overflow:visible;color:var(--testo)}
+/* animazioni del logo, copiate dal sito durante il build */
+/*__LOGO_CSS__*/
 .barra h1{font-size:17px;margin:0;font-weight:800;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .barra a,.barra button.link{color:#fff;text-decoration:none;background:none;border:0;padding:6px 0;font-weight:600;cursor:pointer;font-size:15px}
 .barra .indietro{font-size:22px;line-height:1;padding:4px 4px 4px 0}
@@ -141,3 +144,17 @@ body.senza-anteprima .anteprima iframe{display:none}
 .finestra-azioni .btn{flex:1 1 140px}
 .btn.pericolo-pieno{background:var(--rosso);color:#fff}
 .btn.pericolo-pieno:active{background:#a8412f}
+
+/* anteprima in formato telefono (solo sul computer) */
+.solo-computer{display:none}
+@media (min-width:1000px){
+  .solo-computer{display:inline}
+  .anteprima.telefono{background:#e6e6e0}
+  .anteprima.telefono iframe{width:390px;margin:16px auto;height:calc(100% - 33px - 32px);border-radius:28px;border:10px solid #2f2f2a;box-shadow:0 14px 40px rgba(0,0,0,.25);background:#fff}
+}
+
+/* lavorazioni: quanti lavori le usano */
+.conta-voce{display:inline-block;font-size:13px;font-weight:700;background:#fff;border:1px solid var(--linea);border-radius:99px;padding:2px 10px;margin:0 0 10px;color:var(--testo-2)}
+.spunta-nome{flex:1}
+.conta-spunta{font-size:13px;color:var(--testo-2);white-space:nowrap}
+.link-sezione{display:inline-block;margin-top:14px;font-weight:700;color:var(--testo);text-decoration-color:var(--sage);text-underline-offset:4px}

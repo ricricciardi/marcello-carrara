@@ -50,6 +50,52 @@
   function conferma(o) { return finestra(o); }
   function avviso(testo, titolo) { return finestra({ titolo: titolo || "Attenzione", testo: esc(testo), conferma: "Ho capito", annulla: false }); }
 
+  // ---------------------------------------------------------------- anteprima: formato computer o telefono
+  // sul computer l'anteprima si può stringere alla larghezza di un telefono (390 px) per vedere il sito mobile;
+  // la scelta resta per tutte le schermate finché non la si cambia
+  var anteprimaTelefono = false, telefonoAutomatico = false;
+  function formatoAnteprima(telefono, automatico) {
+    var b = $("#anteprima-formato"), a = $("#anteprima"); if (!b || !a || !b.offsetParent) return; // sul telefono il pulsante non c'è
+    if (telefono === anteprimaTelefono) return;
+    anteprimaTelefono = telefono; telefonoAutomatico = !!automatico && telefono;
+    a.classList.toggle("telefono", anteprimaTelefono);
+    b.textContent = anteprimaTelefono ? "Vedi come su computer" : "Vedi come su telefono";
+  }
+  function collegaFormatoAnteprima() {
+    var b = $("#anteprima-formato"), a = $("#anteprima"); if (!b || !a) return;
+    var applica = function () {
+      a.classList.toggle("telefono", anteprimaTelefono);
+      b.textContent = anteprimaTelefono ? "Vedi come su computer" : "Vedi come su telefono";
+    };
+    applica();
+    b.onclick = function () {
+      anteprimaTelefono = !anteprimaTelefono; telefonoAutomatico = false; applica();
+      // dopo il cambio di larghezza il punto evidenziato va riportato in vista
+      setTimeout(function () { if (ultimoEvidenziato) mostraElemento(ultimoEvidenziato); }, 350);
+    };
+  }
+
+  // ---------------------------------------------------------------- logo animato (lo stesso del sito)
+  var LOGO = "__LOGO_SVG__"; // sostituito dal build con il disegno del logo del sito
+  if (LOGO.indexOf("<svg") !== 0) LOGO = '<img class="logo-anim" src="/assets/logo-mc-bianco.svg" alt="">'; // pannello aperto senza build
+  var logoGiaAnimato = false;
+  function animaLogo(el, classe) {
+    if (!el || !el.classList || el.dataset.occupato) return; // una animazione alla volta per ogni logo
+    el.dataset.occupato = "1";
+    el.classList.remove("anima", "pulsa"); void el.getBoundingClientRect(); el.classList.add(classe);
+    setTimeout(function () { delete el.dataset.occupato; el.classList.remove("anima", "pulsa"); }, 2100);
+  }
+  function collegaLogo() {
+    var el = $(".logo-anim", app); if (!el) return;
+    if (!logoGiaAnimato) { logoGiaAnimato = true; animaLogo(el, "anima"); }
+    el.addEventListener("mouseenter", function () { animaLogo(el, "anima"); });
+    el.addEventListener("click", function () { animaLogo(el, "anima"); });
+  }
+  // ogni tanto, come sul sito, il logo fa il suo sobbalzo elastico
+  (function ripeti() {
+    setTimeout(function () { if (!document.hidden) animaLogo($(".logo-anim", app), "pulsa"); ripeti(); }, 9000 + Math.random() * 5000);
+  })();
+
   // ---------------------------------------------------------------- stato
   var F = { lavori: "content/lavori.json", testi: "content/testi.json", chi: "content/chi.json", faq: "content/faq.json", servizi: "content/servizi.json", config: "site.config.json" };
   var S = { base: null, orig: {}, dati: null, elimina: [], fotoNuove: {}, fotoMostra: {}, nuovi: {} };
@@ -169,7 +215,7 @@
   // ---------------------------------------------------------------- accesso
   function mostraAccesso(msg) {
     app.innerHTML = '<div class="accesso"><form id="entra" autocomplete="on">' +
-      '<img src="/assets/logo-mc.svg" alt="">' +
+      LOGO +
       '<h1>Pannello del sito</h1>' +
       (msg ? '<div class="avviso errore"><p>' + esc(msg) + '</p></div>' : "") +
       '<input type="text" name="username" value="marcello" autocomplete="username" hidden>' +
@@ -179,10 +225,11 @@
       e.preventDefault();
       var btn = $("button", e.target); btn.disabled = true; btn.textContent = "Entro…";
       chiama("POST", "/api/entra", { password: $("#pw").value }).then(function (r) {
-        if (r.ok) return caricaContenuti();
+        if (r.ok) { logoGiaAnimato = false; return caricaContenuti(); }
         mostraAccesso(r.errore || "Accesso non riuscito.");
       }).catch(function () { mostraAccesso("Connessione assente. Riprova."); });
     };
+    logoGiaAnimato = false; collegaLogo();
     setTimeout(function () { var pw = $("#pw"); if (pw) pw.focus(); }, 50);
   }
 
@@ -197,7 +244,7 @@
   }
   function barra(titolo, indietro) {
     return '<header class="barra">' + (indietro ? '<a class="indietro" href="' + indietro + '" aria-label="Indietro">←</a>' : "") +
-      '<img class="logo" src="/assets/logo-mc-bianco.svg" alt="MC" width="34" height="30">' +
+      LOGO +
       '<h1>' + esc(titolo) + '</h1><a href="/" target="_blank" rel="noopener">Vedi il sito</a>' +
       (indietro ? "" : '<button class="link" id="esci">Esci</button>') + '</header>';
   }
@@ -216,6 +263,8 @@
   }
   function pagina(html) {
     app.innerHTML = html + '<div id="barra-pubblica"></div>';
+    collegaLogo();
+    collegaFormatoAnteprima();
     collegaEsci();
     disegnaBarraPubblica();
     window.scrollTo(0, 0);
@@ -242,6 +291,12 @@
   }
   function controlliPrimaDiPubblicare() {
     var errori = [];
+    S.dati[F.servizi].forEach(function (s, i) {
+      var manca = [];
+      if (!String(s.nome || "").trim()) manca.push("nome");
+      if (!String(s.gruppo || "").trim()) manca.push("gruppo");
+      if (manca.length) errori.push("Lavorazione " + (s.nome || "n. " + (i + 1)) + ": manca " + manca.join(" e "));
+    });
     S.dati[F.lavori].forEach(function (l) {
       if (l.visibile === false) return;
       var nome = senzaTodo(l.titolo) || "Lavoro senza titolo";
@@ -259,7 +314,7 @@
   function pubblica() {
     var errori = controlliPrimaDiPubblicare();
     if (errori.length) {
-      avvisoPubblica = { tipo: "errore", testo: "<b>Prima di pubblicare completa i lavori visibili</b> (oppure spegnili):<br>" + errori.map(esc).join("<br>") };
+      avvisoPubblica = { tipo: "errore", testo: "<b>Prima di pubblicare completa questi punti</b> (i lavori incompleti puoi anche spegnerli):<br>" + errori.map(esc).join("<br>") };
       return disegnaBarraPubblica();
     }
     var btn = $("#pubblica"); btn.disabled = true; btn.textContent = "Pubblico…";
@@ -376,6 +431,7 @@
   // Si carica una pagina lavoro già online come modello (stessa grafica) e se ne riscrive il contenuto con
   // i dati della scheda: ogni modifica si vede subito, anche per un lavoro nuovo non ancora pubblicato.
   function migliaiaN(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+  function pieno(x) { return String(senzaTodo(x) == null ? "" : senzaTodo(x)).trim() !== ""; }
   function htmlLavoro(l) {
     var nomeServizio = function (id) { var s = S.dati[F.servizi].filter(function (x) { return x.id === id; })[0]; return s ? s.nome : id; };
     var t = senzaTodo(l.titolo) || "Titolo del lavoro", co = senzaTodo(l.comune) || "Comune", pr = l.provincia || "PR";
@@ -387,21 +443,22 @@
       '<h1 data-k="titolo">' + esc(t) + ' a ' + esc(co) + ' (' + esc(pr) + ')</h1>' +
       '<dl class="scheda">' +
       voce("comune", "Luogo", esc(co) + " (" + esc(pr) + "), " + (l.paese === "CH" ? "Svizzera" : "Italia")) +
-      voce("anno", "Anno", esc(senzaTodo(l.anno))) +
-      voce("tipologia", "Tipo di copertura", esc(senzaTodo(l.tipologia))) +
-      voce("superficieMq", "Superficie", (senzaTodo(l.superficieMq) ? migliaiaN(senzaTodo(l.superficieMq)) : "") + " m²") +
-      (senzaTodo(l.durataGiorni) ? voce("durataGiorni", "Durata del cantiere", esc(senzaTodo(l.durataGiorni)) + " giorni") : "") +
-      voce("materiali", "Materiali", (l.materiali || []).map(esc).join(", ")) +
+      // come sul sito: un dato vuoto non lascia righe vuote
+      (pieno(l.anno) ? voce("anno", "Anno", esc(senzaTodo(l.anno))) : "") +
+      (pieno(l.tipologia) ? voce("tipologia", "Tipo di copertura", esc(senzaTodo(l.tipologia))) : "") +
+      (pieno(l.superficieMq) ? voce("superficieMq", "Superficie", migliaiaN(senzaTodo(l.superficieMq)) + " m²") : "") +
+      (pieno(l.durataGiorni) ? voce("durataGiorni", "Durata del cantiere", esc(senzaTodo(l.durataGiorni)) + " giorni") : "") +
+      ((l.materiali || []).length ? voce("materiali", "Materiali", l.materiali.map(esc).join(", ")) : "") +
       '</dl>' +
-      '<p class="testo" data-k="descrizione">' + (esc(senzaTodo(l.descrizione)) || '<span style="opacity:.5">Descrizione del lavoro</span>') + '</p>' +
+      (pieno(l.descrizione) ? '<p class="testo" data-k="descrizione">' + esc(senzaTodo(l.descrizione)) + '</p>' : "") +
       (pd ? '<figure class="pd" style="--pos:50%" data-k="primaDopo"><div class="pd-area">' +
         (pd.dopo ? '<img src="' + esc(srcLavoro(pd.dopo)) + '" alt="">' : '<div style="aspect-ratio:3/2;background:#ddd"></div>') +
         (pd.prima ? '<img class="pd-prima" src="' + esc(srcLavoro(pd.prima)) + '" alt="">' : "") +
         '<span class="pd-l pd-l1">Prima</span><span class="pd-l pd-l2">Dopo</span><span class="pd-maniglia" aria-hidden="true"></span></div></figure>' : "") +
-      '<p data-k="servizi">Lavorazioni: ' + (l.servizi || []).map(function (s) { return '<a href="/#' + esc(s) + '">' + esc(nomeServizio(s)) + '</a>'; }).join(", ") + '</p>' +
-      '<div class="gallery" data-k="foto">' + (l.foto || []).map(function (f) {
+      ((l.servizi || []).length ? '<p data-k="servizi">Lavorazioni: ' + l.servizi.map(function (s) { return '<a href="/#' + esc(s) + '">' + esc(nomeServizio(s)) + '</a>'; }).join(", ") + '</p>' : "") +
+      ((l.foto || []).length ? '<div class="gallery" data-k="foto">' + l.foto.map(function (f) {
         return '<figure><img src="' + esc(srcLavoro(f.file)) + '" alt="" width="800" height="600"><figcaption>' + esc(senzaTodo(f.alt)) + '</figcaption></figure>';
-      }).join("") + '</div>' +
+      }).join("") + '</div>' : "") +
       '<a class="btn" href="/#contatti">' + esc(testi.schedaLavoro.pulsante) + '</a>';
   }
   // pagina modello: quella del lavoro stesso se è già online, altrimenti un altro lavoro pubblicato
@@ -419,12 +476,12 @@
     anteprima.addEventListener("load", function () {
       var d = docAnteprima(); if (!d) return;
       var st = d.createElement("style");
-      st.textContent = ".mc-evidenza{outline:3px solid #93c7a1!important;outline-offset:4px;border-radius:4px}[data-k]{cursor:pointer}[data-k]:hover{outline:2px dashed #93c7a1;outline-offset:3px}footer,.su,.barra-mobile,.skip{display:none!important}@media (max-width:700px){.top{display:none!important}main.job{padding-top:4px}}";
+      st.textContent = ".mc-evidenza{outline:3px solid #ffc400!important;outline-offset:4px;border-radius:4px;box-shadow:0 0 0 9px rgba(255,196,0,.28)!important}[data-k]{cursor:pointer}[data-k]:hover{outline:2px dashed #ffc400;outline-offset:3px}footer,.su,.barra-mobile,.skip{display:none!important}@media (max-width:700px){.top{display:none!important}main.job{padding-top:4px}}";
       d.head.appendChild(st);
       d.addEventListener("click", function (e) {
         var k = e.target.closest && e.target.closest("[data-k]");
         e.preventDefault(); e.stopPropagation();
-        if (!k) return;
+        if (!k || trascinato || e.target.closest(".pd-area")) return; // sul prima/dopo il tocco sposta la linea
         var campo = $(CAMPO_DA_ANTEPRIMA[k.dataset.k], app); if (!campo) return;
         campo.scrollIntoView({ block: "center", behavior: "smooth" });
         if (campo.focus) setTimeout(function () { campo.focus({ preventScroll: true }); }, 250);
@@ -450,8 +507,24 @@
     var main = d.querySelector("main"); if (!main) return;
     var evid = ultimoEvidenziato && ultimoEvidenziato.dataset ? ultimoEvidenziato.dataset.k : null;
     main.innerHTML = htmlLavoro(l);
+    collegaPrimaDopoAnteprima(main);
     ultimoEvidenziato = null;
     if (evid) { var el = main.querySelector('[data-k="' + evid + '"]'); if (el) { el.classList.add("mc-evidenza"); ultimoEvidenziato = el; } }
+  }
+  // prima/dopo dell'anteprima: si trascina la linea (o si tocca un punto) come sul sito
+  var trascinato = false;
+  function collegaPrimaDopoAnteprima(main) {
+    var pd = main.querySelector(".pd"), area = pd && pd.querySelector(".pd-area");
+    if (!area) return;
+    var giu = false, partenza = 0;
+    var porta = function (e) {
+      var r = area.getBoundingClientRect();
+      pd.style.setProperty("--pos", Math.max(0, Math.min(100, (e.clientX - r.left) / r.width * 100)) + "%");
+    };
+    area.addEventListener("pointerdown", function (e) { giu = true; trascinato = false; partenza = e.clientX; area.setPointerCapture(e.pointerId); porta(e); });
+    area.addEventListener("pointermove", function (e) { if (!giu) return; if (Math.abs(e.clientX - partenza) > 4) trascinato = true; porta(e); });
+    var su = function () { giu = false; setTimeout(function () { trascinato = false; }, 0); };
+    area.addEventListener("pointerup", su); area.addEventListener("pointercancel", su);
   }
   function evidenziaLavoro(k) {
     var d = docAnteprima(); if (!d || !k) return;
@@ -487,8 +560,8 @@
       '</div>' +
       '<div class="gruppo"><h2>Materiali</h2><div class="campo"><label for="c-mat">Uno per riga</label><textarea id="c-mat" style="min-height:90px">' + esc((l.materiali || []).join("\n")) + '</textarea></div></div>' +
       '<div class="gruppo"><h2>Lavorazioni</h2><div class="spunte">' + servizi.map(function (s) {
-        return '<label class="spunta"><input type="checkbox" data-servizio="' + esc(s.id) + '"' + ((l.servizi || []).indexOf(s.id) >= 0 ? " checked" : "") + '>' + esc(s.nome) + '</label>';
-      }).join("") + '</div></div>' +
+        return '<label class="spunta"><input type="checkbox" data-servizio="' + esc(s.id) + '"' + ((l.servizi || []).indexOf(s.id) >= 0 ? " checked" : "") + '><span class="spunta-nome">' + esc(s.nome || "Senza nome") + '</span><span class="conta-spunta" data-conta="' + esc(s.id) + '">' + esc(testoConteggio(lavoriConServizio(s.id))) + '</span></label>';
+      }).join("") + '</div><a class="link-sezione" href="#testi/servizi" data-vai-lavorazioni>Aggiungi, togli o rinomina le lavorazioni ›</a></div>' +
       '<div class="gruppo"><h2>Foto <small style="font-weight:500;color:var(--testo-2)">(massimo 6, la prima è la copertina)</small></h2><div class="foto-griglia" id="foto"></div></div>' +
       '<div class="gruppo"><h2>Prima e dopo</h2><label class="interruttore" style="font-size:16px;color:var(--testo)"><input type="checkbox" id="pd"' + (l.primaDopo ? " checked" : "") + '><span class="pista"></span>Mostra il confronto prima/dopo</label><div id="pd-foto" style="margin-top:14px"></div></div>' +
       '<div class="piede-editor"><a class="btn secondario" href="#lavori">Fatto</a><button class="btn pericolo" id="elimina">Elimina questo lavoro</button></div>' +
@@ -518,7 +591,19 @@
     });
     $("#c-mat").addEventListener("input", function (e) { l.materiali = e.target.value.split("\n").map(function (x) { return x.trim(); }).filter(Boolean); salvaBozza(); });
     $$("[data-servizio]").forEach(function (c) {
-      c.onchange = function () { l.servizi = $$("[data-servizio]").filter(function (x) { return x.checked; }).map(function (x) { return x.dataset.servizio; }); salvaBozza(); };
+      c.onchange = function () {
+        l.servizi = $$("[data-servizio]").filter(function (x) { return x.checked; }).map(function (x) { return x.dataset.servizio; }); salvaBozza();
+        $$("[data-conta]").forEach(function (n) { n.textContent = testoConteggio(lavoriConServizio(n.dataset.conta)); });
+      };
+    });
+    $$("[data-vai-lavorazioni]").forEach(function (a) {
+      a.onclick = function (e) {
+        e.preventDefault();
+        var sez = SEZIONI.filter(function (s) { return s.id === "servizi"; })[0];
+        var i = sez.campi.map(function (c) { return c.speciale; }).indexOf("servizi");
+        campoDaAprire = { sez: "servizi", chiave: i + "|0|nome" };
+        location.hash = "testi/servizi";
+      };
     });
     $("#vis").onchange = function (e) { l.visibile = e.target.checked; salvaBozza(); };
     $("#elimina").onclick = function () {
@@ -619,12 +704,12 @@
   // "parte": cosa mostra l'anteprima di quella sezione (il resto del sito resta nascosto)
   var PARTI = {
     apertura: { mostra: [".top", ".hero"] },
-    servizi: { mostra: [".top", "#servizi"] },
-    lavori: { mostra: [".top", "#lavori"] },
-    chi: { mostra: [".top", "#chi"] },
-    zone: { mostra: [".top", "#zone"], nascondi: ["#faq"] },
+    servizi: { mostra: [".top", "#servizi"], menu: true },
+    lavori: { mostra: [".top", "#lavori"], menu: true },
+    chi: { mostra: [".top", "#chi"], menu: true },
+    zone: { mostra: [".top", "#zone"], nascondi: ["#faq"], menu: true },
     faq: { mostra: ["#zone"], nascondi: ["#zone > .wrap > .due-col:first-child"] },
-    contatti: { mostra: [".top", "#contatti"] },
+    contatti: { mostra: [".top", "#contatti"], menu: true },
     altro: { mostra: [".top", ".hero", ".barra-mobile"] },
   };
   var SEZIONI = [
@@ -649,7 +734,10 @@
       { f: T, p: "servizi.stratiTitolo", l: "Strati del tetto: titolo", sel: "#servizi .strati-blocco h3" },
       { f: T, p: "servizi.stratiTesto", l: "Strati del tetto: testo", t: "area", sel: "#servizi .strati-blocco > div > p" },
       { f: T, p: "servizi.strati", l: "Nomi degli strati, dall'alto in basso", t: "elenco", fissa: true, sel: "#servizi .sezione .l" },
-      { f: F.servizi, p: "", l: "Elenco dei servizi", t: "lista", fissa: true, sel: "#servizi .elenco-servizi li", sotto: [{ p: "nome", l: "Nome", sel: "h4" }, { p: "breve", l: "Riga breve (sul sito)", sel: "p" }, { p: "testo", l: "Descrizione completa (per Google e motori AI: non si vede sulla pagina)", t: "area" }] },
+      { f: F.servizi, p: "", l: "Lavorazioni (elenco dei servizi)", t: "lista", speciale: "servizi", voce: { id: "", nome: "", breve: "", testo: "", gruppo: "" }, sel: "#servizi .elenco-servizi li",
+        nota: "Sono anche le voci che spunti in ogni lavoro. Accanto a ognuna vedi quanti lavori la usano.",
+        sotto: [{ p: "nome", l: "Nome", sel: "h4" }, { p: "breve", l: "Riga breve (sul sito)", sel: "p" }, { p: "testo", l: "Descrizione completa (per Google e motori AI: non si vede sulla pagina)", t: "area" },
+          { p: "gruppo", l: "Gruppo nei filtri dei lavori", elencoValori: function () { return gruppiServizi(); }, nota: "I lavori in home si filtrano per gruppo. Scegline uno esistente o scrivine uno nuovo." }] },
     ] },
     { id: "lavori", nome: "Sezione lavori", nota: "Titolo e scritte della sezione (i lavori si gestiscono nella scheda Lavori)", campi: [
       { f: T, p: "header.menu.lavori", l: "Voce nel menu in alto", sel: ".top .nav a[href='/#lavori']", nota: "Il nome di questa sezione nel menu del sito (si vede sul computer)." },
@@ -693,8 +781,8 @@
     { id: "altro", nome: "Altri testi", nota: "Header, barra in basso, titolo su Google", campi: [
       { f: T, p: "header.sottotitolo", l: "Scritta sotto il nome, in alto", sel: ".top .brand small" },
       { f: T, p: "header.pulsante", l: "Pulsante in alto", sel: ".top .azioni-top .btn" },
-      { f: T, p: "barraMobile.whatsapp", l: "Barra in basso (telefono): WhatsApp", sel: ".barra-mobile .wa", modo: "ultimo" },
-      { f: T, p: "barraMobile.preventivo", l: "Barra in basso (telefono): preventivo", sel: ".barra-mobile .prev" },
+      { f: T, p: "barraMobile.whatsapp", l: "Barra in basso (telefono): WhatsApp", sel: ".barra-mobile .wa", modo: "ultimo", mobile: true, nota: "Si vede solo sul telefono: l'anteprima passa da sola al formato telefono." },
+      { f: T, p: "barraMobile.preventivo", l: "Barra in basso (telefono): preventivo", sel: ".barra-mobile .prev", mobile: true },
       { f: T, p: "schedaLavoro.pulsante", l: "Pulsante in fondo a ogni lavoro", nota: "Si vede nelle pagine dei singoli lavori." },
       { f: T, p: "seo.titolo", l: "Titolo su Google", nota: "Massimo 60 caratteri: oltre, Google lo taglia. Non si vede sulla pagina." },
       { f: T, p: "seo.descrizione", l: "Descrizione su Google", t: "area", nota: "Massimo 155 caratteri. Non si vede sulla pagina." },
@@ -707,7 +795,7 @@
   var anteprima = null; // iframe
   function docAnteprima() { try { return anteprima && anteprima.contentDocument && anteprima.contentDocument.readyState !== "loading" ? anteprima.contentDocument : null; } catch (e) { return null; } }
   function htmlAnteprima() {
-    return '<aside class="anteprima" id="anteprima"><div class="anteprima-barra"><span>Anteprima di questa parte del sito</span><span><span id="anteprima-tutto-box"><button type="button" class="link" id="anteprima-tutto">Mostra tutto il sito</button> · </span><button type="button" class="link" id="anteprima-chiudi">Nascondi</button></span></div>' +
+    return '<aside class="anteprima" id="anteprima"><div class="anteprima-barra"><span>Anteprima di questa parte del sito</span><span><button type="button" class="link solo-computer" id="anteprima-formato">Vedi come su telefono</button><span class="solo-computer"> · </span><span id="anteprima-tutto-box"><button type="button" class="link" id="anteprima-tutto">Mostra tutto il sito</button> · </span><button type="button" class="link" id="anteprima-chiudi">Nascondi</button></span></div>' +
       '<iframe src="/?anteprima" title="Anteprima del sito" id="anteprima-frame"></iframe></aside>';
   }
   function collegaAnteprima(sez) {
@@ -717,7 +805,7 @@
       var d = docAnteprima(); if (!d) return;
       // nell'anteprima tutto è già visibile (niente comparse allo scroll) e i link non portano via
       var st = d.createElement("style");
-      st.textContent = "[data-mc]{cursor:pointer}[data-mc]:hover{outline:2px dashed #93c7a1;outline-offset:3px}[data-rivela]{opacity:1!important;transform:none!important}.mc-evidenza{outline:3px solid #93c7a1!important;outline-offset:4px;border-radius:4px;transition:outline-color .3s}html{scroll-behavior:smooth}";
+      st.textContent = "[data-mc]{cursor:pointer}[data-mc]:hover{outline:2px dashed #ffc400;outline-offset:3px}[data-rivela]{opacity:1!important;transform:none!important}.mc-evidenza{outline:3px solid #ffc400!important;outline-offset:4px;border-radius:4px;box-shadow:0 0 0 9px rgba(255,196,0,.28)!important;transition:outline-color .3s,box-shadow .3s}html{scroll-behavior:smooth}";
       d.head.appendChild(st);
       soloLaParte(d, sez.id);
       // toccando un testo nel sito si apre il suo campo nel pannello (anche se è in un'altra sezione)
@@ -758,8 +846,8 @@
       // senza l'header sopra, l'apertura non deve più infilarsi sotto di lui
       (m.indexOf(".top") < 0 ? P + ".hero{margin-top:0!important}" : "") +
       P + "#zone{padding-top:48px!important}" +
-      // il menu del sito sugli schermi stretti è nascosto: nell'anteprima lo si mostra lo stesso, su più righe se serve
-      (m.indexOf(".top") >= 0 ? "@media (max-width:980px){" + P + ".top .nav{display:flex!important;flex-wrap:wrap;gap:4px 14px;font-size:13px}" + P + ".top .wrap{flex-wrap:wrap;row-gap:6px;padding-bottom:8px}" + P + ".top .azioni-top{display:none!important}}" : "");
+      // il menu del sito sugli schermi stretti è nascosto: nelle sezioni che ne modificano una voce lo si mostra lo stesso
+      (parte.menu ? "@media (max-width:980px){" + P + ".top .nav{display:flex!important;flex-wrap:wrap;gap:4px 14px;font-size:13px}" + P + ".top .wrap{flex-wrap:wrap;row-gap:6px;padding-bottom:8px}" + P + ".top .azioni-top{display:none!important}}" : "");
     d.head.appendChild(st);
     d.defaultView.scrollTo(0, 0);
   }
@@ -886,6 +974,23 @@
     if (Math.abs(r.top + r.height / 2 - w.innerHeight / 2) > 40) w.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
   }
 
+  // ---------------------------------------------------------------- lavorazioni: conteggi e gruppi
+  function lavoriConServizio(id) { return lavori().filter(function (l) { return (l.servizi || []).indexOf(id) >= 0; }).length; }
+  function gruppiServizi() {
+    var g = []; S.dati[F.servizi].forEach(function (s) { if (s.gruppo && g.indexOf(s.gruppo) < 0) g.push(s.gruppo); }); return g;
+  }
+  function testoConteggio(n) { return n === 0 ? "nessun lavoro" : n === 1 ? "1 lavoro" : n + " lavori"; }
+  // l'identificativo di una lavorazione nuova nasce dal nome (serve per l'ancora #… del sito); quelle esistenti non cambiano
+  function idServizio(voce) {
+    if (voce.id && !S.nuovi["servizio:" + voce.id]) return;
+    if (voce.id) delete S.nuovi["servizio:" + voce.id];
+    var base = slugify(voce.nome || "") || "servizio", id = base, n = 2;
+    while (S.dati[F.servizi].some(function (x) { return x !== voce && x.id === id; })) id = base + "-" + n++;
+    var vecchio = voce.id;
+    if (vecchio && vecchio !== id) lavori().forEach(function (l) { l.servizi = (l.servizi || []).map(function (x) { return x === vecchio ? id : x; }); });
+    voce.id = id; S.nuovi["servizio:" + id] = true;
+  }
+
   function schermataTesti() {
     pagina(barra("Pannello") + schede("testi") + '<main class="contenuto"><div class="sezioni">' +
       SEZIONI.map(function (s) { return '<a href="#testi/' + s.id + '"><div>' + esc(s.nome) + '<br><span>' + esc(s.nota) + '</span></div>›</a>'; }).join("") +
@@ -919,12 +1024,14 @@
     }
     if (t === "lista") {
       var voci = (v || []).map(function (voce, i) {
-        return '<div class="voce-lista">' + c.sotto.map(function (s) { return htmlCampo(s, voce[s.p], chiave + "|" + i + "|" + s.p); }).join("") +
+        var conta = c.speciale === "servizi" ? '<div class="conta-voce">' + esc(testoConteggio(lavoriConServizio(voce.id))) + '</div>' : "";
+        return '<div class="voce-lista">' + conta + c.sotto.map(function (s) { return htmlCampo(s, voce[s.p], chiave + "|" + i + "|" + s.p); }).join("") +
           (c.fissa ? "" : '<div class="comandi"><button class="icona" data-l-su="' + chiave + '" data-i="' + i + '"' + (i === 0 ? " disabled" : "") + ' aria-label="Sposta su">↑</button><button class="icona" data-l-giu="' + chiave + '" data-i="' + i + '"' + (i === v.length - 1 ? " disabled" : "") + ' aria-label="Sposta giù">↓</button><button class="icona" data-l-togli="' + chiave + '" data-i="' + i + '" aria-label="Togli">✕</button></div>') + '</div>';
       }).join("");
       return '<div class="campo"><span class="etichetta">' + esc(c.l) + '</span>' + nota + voci + (c.fissa ? "" : '<button class="btn secondario piccolo" data-l-aggiungi="' + chiave + '">+ Aggiungi</button>') + '</div>';
     }
-    return '<div class="campo"><label for="' + id + '">' + etichetta + '</label><input id="' + id + '" type="' + (c.tipoInput || "text") + '" data-campo="' + chiave + '" value="' + esc(senzaTodo(v)) + '">' + nota + '</div>';
+    var lista = c.elencoValori ? '<datalist id="' + id + '-l">' + c.elencoValori().map(function (x) { return '<option value="' + esc(x) + '">'; }).join("") + '</datalist>' : "";
+    return '<div class="campo"><label for="' + id + '">' + etichetta + '</label><input id="' + id + '" type="' + (c.tipoInput || "text") + '" data-campo="' + chiave + '" value="' + esc(senzaTodo(v)) + '"' + (lista ? ' list="' + id + '-l"' : "") + '>' + lista + nota + '</div>';
   }
 
   var mantieniScroll = null; // dopo un cambio di struttura (voce aggiunta, foto) si resta allo stesso punto
@@ -945,7 +1052,13 @@
     // toccando un campo, la pagina del sito va a quel punto e lo evidenzia
     $$("[data-campo], [data-elenco]", app).forEach(function (el) {
       var chiave = el.dataset.campo || el.dataset.elenco;
-      el.addEventListener("focus", function () { mostraNellAnteprima(sez, chiave, el.dataset.elenco ? +el.dataset.i : null); });
+      el.addEventListener("focus", function () {
+        var c = sez.campi[+chiave.split("|")[0]];
+        if (c && c.mobile) formatoAnteprima(true, true);           // es. barra in basso: esiste solo sul telefono
+        else if (telefonoAutomatico) formatoAnteprima(false);       // si torna com'era prima
+        // dopo il cambio di larghezza la pagina si ridispone: si aspetta un attimo prima di evidenziare
+        setTimeout(function () { mostraNellAnteprima(sez, chiave, el.dataset.elenco ? +el.dataset.i : null); }, c && c.mobile ? 350 : 0);
+      });
     });
 
     // risolve una chiave nel campo descritto e nel punto dove si scrive
@@ -968,8 +1081,11 @@
         return;
       }
       el.addEventListener(el.type === "checkbox" ? "change" : "input", function () {
-        r.set(el.type === "checkbox" ? el.checked : el.value); salvaBozza();
+        r.set(el.type === "checkbox" ? el.checked : el.value);
         var k = el.dataset.campo, base = k.split("|")[0];
+        var campoBase = sez.campi[+base];
+        if (campoBase.speciale === "servizi" && k.split("|")[2] === "nome") idServizio(valore(campoBase.f, campoBase.p)[+k.split("|")[1]]);
+        salvaBozza();
         aggiornaAnteprima(sez, sez.campi[+base].modo === "punti" ? base : k);
       });
     });
@@ -986,9 +1102,16 @@
     lista("data-l-giu", function (r, i) { sposta(r.get(), i, 1); });
     $$("[data-l-togli]", app).forEach(function (b) {
       b.onclick = function () {
-        conferma({ titolo: "Togliere questa voce?", testo: "Sparisce dal sito quando premi Pubblica.", conferma: "Togli", pericolo: true }).then(function (si) {
+        var rr = risolvi(b.getAttribute("data-l-togli")), voce = rr.get()[+b.dataset.i];
+        var servizio = rr.c.speciale === "servizi", n = servizio ? lavoriConServizio(voce.id) : 0;
+        conferma(servizio ? {
+          titolo: "Togliere la lavorazione \"" + (voce.nome || "senza nome") + "\"?",
+          testo: n ? "La usano <b>" + esc(testoConteggio(n)) + "</b>: verrà tolta anche da " + (n === 1 ? "quel lavoro" : "quei lavori") + ". Sparisce dal sito quando premi Pubblica." : "Non la usa nessun lavoro. Sparisce dal sito quando premi Pubblica.",
+          conferma: "Togli", pericolo: true,
+        } : { titolo: "Togliere questa voce?", testo: "Sparisce dal sito quando premi Pubblica.", conferma: "Togli", pericolo: true }).then(function (si) {
           if (!si) return;
-          risolvi(b.getAttribute("data-l-togli")).get().splice(+b.dataset.i, 1);
+          if (servizio) lavori().forEach(function (l) { l.servizi = (l.servizi || []).filter(function (x) { return x !== voce.id; }); });
+          rr.get().splice(+b.dataset.i, 1);
           salvaBozza(); mantieniScroll = id; schermataSezione(id);
         });
       };
