@@ -73,11 +73,13 @@ Apertura, Servizi (3 ambiti con immagine, stratigrafia, elenco servizi), Lavori 
 ## Pagine lavoro
 Scheda con luogo, anno, superficie, materiali, foto e confronto prima/dopo con cursore (`primaDopo` in `content/lavori.json`).
 
-## Anteprima online su Vercel
-- Indirizzo provvisorio: `https://marcello-carrara.vercel.app` (impostato in `site.config.json` → `dominio`; se Vercel assegna un nome diverso, va aggiornato lì).
-- `vercel.json`: build con `node build.mjs`, pubblica `dist/`, cache lunga per `assets/` (CSS e JS hanno la versione nell'URL).
-- **Finché è un'anteprima, ogni pagina risponde con `X-Robots-Tag: noindex, nofollow`**: Google non la indicizza anche se i segnaposto venissero tolti. Al lancio con il dominio vero va tolta quella intestazione da `vercel.json`.
-- Comandi (dalla cartella del progetto): `npx vercel` per la prima pubblicazione di prova, `npx vercel --prod` per aggiornare l'indirizzo principale.
+## Pubblicazione (Cloudflare Workers, gratuito)
+- Il repository GitHub `ricricciardi/marcello-carrara` è collegato a Cloudflare: ogni `git push` su `main` rigenera e pubblica il sito in circa un minuto.
+- Indirizzo provvisorio: `https://marcello-carrara.ricciardi-ric.workers.dev` (in `site.config.json` → `dominio`).
+- `wrangler.jsonc`: pubblica la cartella `dist/` come file statici; più avanti conterrà anche il pannello.
+- Il build scrive `dist/_headers`: finché ci sono segnaposto ogni pagina risponde `X-Robots-Tag: noindex`; le risorse in `assets/` restano in cache un anno (CSS e JS hanno la versione nell'indirizzo).
+- Il dominio definitivo (es. `.it` su Aruba, insieme all'email) si collega dal pannello Cloudflare del progetto, Settings › Domains.
+- `vercel.json` e `.vercelignore` servivano all'anteprima su Vercel: il progetto Vercel si può eliminare.
 
 ## Icona sulla schermata Home (iPhone e Android)
 - Da Safari: Condividi › Aggiungi alla schermata Home. L'icona si chiama come `site.config.json` → `nomeApp` ("MC Coperture") e il sito si apre a schermo intero, senza le barre del browser.
