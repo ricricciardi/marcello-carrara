@@ -619,7 +619,7 @@
     return '<section class="gruppo brochure"><h2>Brochure e presentazione</h2>' +
       '<p class="intro-logo">Fatte con i testi, i lavori e le foto del sito. Si aggiornano da sole a ogni pubblicazione' + (quando ? ' (ultima: ' + esc(quando) + ')' : "") + '.' +
       (modifiche ? ' <b>Le modifiche non ancora pubblicate entreranno quando premi Pubblica.</b>' : "") + '</p>' +
-      (pdf ? '<div class="brochure-anteprima"><iframe src="' + link(pdf) + '#view=FitH&toolbar=0" title="Anteprima della brochure" loading="lazy"></iframe><a class="btn secondario piccolo" href="' + link(pdf) + '" target="_blank" rel="noopener">Apri la brochure a tutto schermo</a></div>' : "") +
+      (pdf ? '<div class="brochure-anteprima"><iframe src="' + link(pdf) + '#view=Fit&pagemode=none" title="Anteprima della brochure" loading="lazy"></iframe><a class="btn secondario piccolo" href="' + link(pdf) + '" target="_blank" rel="noopener">Apri la brochure a tutto schermo</a></div>' : "") +
       '<h3>Brochure A4' + (pdf && pdf.pagine ? " · " + pdf.pagine + " pagine" : "") + '</h3><ul class="file-logo">' +
       voce(pdf, "PDF", "Brochure per email e stampa in ufficio", "Si manda per email o WhatsApp e si stampa su A4 con una stampante normale.") +
       voce(tip, "PDF", "Brochure per la tipografia", "Con 3 mm di abbondanza intorno: è quella da dare alla tipografia per la stampa professionale.") +
