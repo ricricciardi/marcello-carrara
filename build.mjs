@@ -506,6 +506,7 @@ ${FAQ.filter((f) => !isTodo(f.r)).map((f) => `- ${f.d} ${f.r}`).join("\n")}
 // ---------- build ----------
 try { fs.rmSync(DIST, { recursive: true, force: true }); } catch { /* senza permesso di cancellare: sovrascrive */ }
 fs.mkdirSync(DIST, { recursive: true });
+const homeIndicizzabileDa = (html) => !html.includes('content="noindex');
 const copyDir = (src, dst) => {
   fs.mkdirSync(dst, { recursive: true });
   for (const e of fs.readdirSync(src, { withFileTypes: true })) {
@@ -525,6 +526,17 @@ for (const l of LAVORI) {
 }
 const lavoriPubblicabili = LAVORI.filter((l) => !isEsempio(l) && !hasTodo(l));
 fs.writeFileSync(path.join(DIST, "robots.txt"), robots());
+// intestazioni HTTP per Cloudflare Pages (file _headers): finché il sito è un'anteprima con dati di
+// esempio nessuna pagina va indicizzata; le risorse in assets/ hanno la versione nell'indirizzo e
+// possono restare in cache un anno
+const ANTEPRIMA = !homeIndicizzabileDa(fs.readFileSync(path.join(DIST, "index.html"), "utf8"));
+fs.writeFileSync(path.join(DIST, "_headers"), `/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin${ANTEPRIMA ? "\n  X-Robots-Tag: noindex, nofollow" : ""}
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+`);
 fs.writeFileSync(path.join(DIST, "marcello-carrara.vcf"), vcard());
 // installazione sulla schermata Home (iPhone e Android): si apre a schermo intero, come un'app
 fs.writeFileSync(path.join(DIST, "manifest.webmanifest"), JSON.stringify({
