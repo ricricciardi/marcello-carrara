@@ -1,0 +1,10 @@
+{
+  "name": "marcello-carrara-sito",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "serve": "node build.mjs && python3 -m http.server 8080 -d dist",
+    "demo": "DEMO=1 node build.mjs && python3 -m http.server 8080 -d dist"
+  }
+}

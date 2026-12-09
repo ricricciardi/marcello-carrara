@@ -1,0 +1,494 @@
+@font-face{font-family:"Manrope";font-style:normal;font-display:swap;font-weight:200 800;src:url(/assets/fonts/manrope-var.woff2) format("woff2-variations"),url(/assets/fonts/manrope-var.woff2) format("woff2")}
+
+/* ============================================================
+   Sistema
+   Carattere: Manrope variabile (OFL), titoli 800, testo 400
+   Palette (Pantone di riferimento)
+     grey    #4b4b44  P 169-16 C   testo, sezioni scure
+     verde   #93c7a1              unico colore d'accento: bottoni, tetto del logo, sottolineature, piccoli segni
+     bianco  #ffffff              fondo chiaro, testo sulle sezioni scure
+   Regole
+     - due soli fondi che si alternano: chiaro (vanilla) e scuro (grey)
+     - ogni sezione apre con la stessa testata: titolo a sinistra, testo a destra
+     - un solo bottone pieno (sage) e uno a contorno
+     - raggio 4px su tutto ciò che ha un bordo: immagini, campi, bottoni
+   ============================================================ */
+:root{
+  --grey:#4b4b44; --grey-2:#3f3f39; --grey-3:#57574f;
+  --sage:#93c7a1; --sage-hover:#a8d4b3; --sage-premuto:#6fa47e; --sage-scuro:#4b4b44;
+  --vanilla:#ffffff; --vanilla-2:#f3f3f0; --carta:#ffffff;
+  --testo:#4b4b44; --testo-2:#66665e; --su-scuro:#ffffff; --su-scuro-2:#c8c8c0;
+  --linea:#deded8; --linea-scura:#5f5f57;
+  --r:4px; --max:1180px; --sez:120px;
+  font-family:"Manrope",ui-sans-serif,system-ui,sans-serif;
+  color:var(--testo); background:var(--vanilla);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-size:18px;line-height:1.6}
+img{max-width:100%;display:block;height:auto}
+a{color:var(--testo);text-decoration-color:var(--sage);text-decoration-thickness:2px;text-underline-offset:4px}
+a:hover{text-decoration-color:currentColor}
+:focus-visible{outline:3px solid var(--sage);outline-offset:3px}
+.chiaro :focus-visible,.job :focus-visible{outline-color:var(--grey)}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 max(28px,env(safe-area-inset-right)) 0 max(28px,env(safe-area-inset-left))}
+.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;background:var(--carta);padding:8px;z-index:99}
+html{scroll-padding-top:0}
+/* le sezioni raggiunte da menu e bottoni ricevono il focus per chi usa tastiera e lettori di schermo,
+   senza il contorno verde */
+section[tabindex="-1"]:focus,main [tabindex="-1"]:focus{outline:none}
+
+/* superfici */
+.chiaro{background:var(--vanilla);color:var(--testo)}
+.scuro{background:var(--grey);color:var(--su-scuro)}
+.scuro a{color:var(--su-scuro)}
+section.sez{padding:var(--sez) 0}
+@media (max-width:700px){:root{--sez:80px}
+  /* in alto un po' di più: quando si arriva a una sezione dal menu o dai bottoni, la sezione parte
+     sotto l'header (76 px) e il titolo deve restarne staccato */
+  section.sez{padding-top:112px}}
+/* aperto come app dalla schermata Home: l'header è più alto della barra di stato (tacca), quindi
+   anche lo spazio sopra i titoli cresce della stessa misura, così arrivando a una sezione il titolo
+   non finisce sotto l'header */
+@media (max-width:700px) and (display-mode:standalone){section.sez{padding-top:calc(112px + env(safe-area-inset-top))}}
+@media (min-width:701px) and (display-mode:standalone){section.sez{padding-top:calc(var(--sez) + env(safe-area-inset-top))}}
+
+/* tipografia */
+h1,h2,h3{font-weight:800;margin:0;letter-spacing:-.01em}
+h2{font-size:clamp(30px,3.8vw,48px);line-height:1.06;letter-spacing:-.025em}
+h3{font-size:21px;line-height:1.2}
+.testata{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px 64px;align-items:end;margin-bottom:64px}
+.testata p{margin:0;font-size:19px;color:var(--testo-2);max-width:52ch}
+/* testata su una colonna: il testo va sotto il titolo (sezione contatti) */
+.testata.impilata{grid-template-columns:minmax(0,1fr);gap:16px}
+.testata.impilata h2{margin-bottom:0}
+.scuro .testata p{color:var(--su-scuro-2)}
+@media (max-width:860px){.testata{grid-template-columns:1fr;margin-bottom:44px}}
+
+/* bottoni */
+.btn{display:inline-flex;align-items:center;gap:10px;background:var(--sage);color:#2f2f2a;text-decoration:none;padding:15px 24px;font:inherit;font-size:18px;font-weight:700;border-radius:var(--r);border:0;cursor:pointer;transition:background .15s}
+.btn:hover{background:var(--sage-hover)}
+/* pressione: solo il colore. Il pulsante si scurisce subito quando lo premi e torna al colore normale
+   al rilascio; nessun movimento */
+.btn,.filtri button,.barra-mobile a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.btn:active,.barra-mobile .prev:active{background:var(--sage-premuto)}
+.btn.contorno:active,.barra-mobile .wa:active{background:rgba(255,255,255,.24)}
+.chiaro .btn.contorno:active,.top.su-chiaro .btn.contorno:active{background:rgba(75,75,68,.16)}
+
+.btn:active,.filtri button:active,.barra-mobile a:active{transition:none}
+.btn.contorno{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.btn.contorno:hover{background:rgba(255,255,255,.12)}
+.chiaro .btn.contorno:hover{background:rgba(75,75,68,.08)}
+.scuro .btn{color:#2f2f2a}
+.scuro .btn.contorno{color:var(--su-scuro)}
+
+/* ---------- header in vetro ---------- */
+.top{position:sticky;top:0;padding-top:env(safe-area-inset-top);z-index:30;color:var(--su-scuro);background:rgba(75,75,68,.55);-webkit-backdrop-filter:saturate(170%) blur(18px);backdrop-filter:saturate(170%) blur(18px);border-bottom:1px solid rgba(255,255,255,.14)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.top{background:rgba(75,75,68,.97)}}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:76px}
+.brand{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--su-scuro);line-height:1.15}
+/* logo: misure intere (larghezza e altezza in pixel interi, nello stesso rapporto del disegno 1404x1231)
+   e nessuna transizione sulla misura, così il browser lo ridisegna sempre nitido invece di scalarlo */
+.brand .logo-anim{width:57px;height:50px;flex:none;overflow:visible;shape-rendering:geometricPrecision}
+.brand strong{display:block;font-size:18px;font-weight:800}
+.brand small{display:block;font-size:13.5px;color:var(--su-scuro-2)}
+.nav{display:flex;gap:28px;font-size:16px}
+.nav a{color:var(--su-scuro);text-decoration:none;opacity:.85}
+.nav a:hover{opacity:1;text-decoration:underline}
+.top .azioni-top{display:flex;align-items:center;gap:20px}
+.top .call{color:var(--su-scuro);box-shadow:inset 0 0 0 1.5px currentColor}
+.top .call:hover{background:rgba(255,255,255,.12)}
+.top.su-chiaro .call:hover{background:rgba(75,75,68,.08)}
+.top .azioni-top{gap:10px}
+.top .btn{padding:10px 18px;font-size:16px}
+@media (max-width:980px){.nav{display:none}}
+@media (max-width:700px){.top .wrap{min-height:75px}.hero{margin-top:calc(-76px - env(safe-area-inset-top))}.top .azioni-top{display:none}.brand .logo-anim{width:49px;height:43px}}
+
+/* ---------- apertura ---------- */
+.hero{position:relative;overflow:hidden;margin-top:calc(-77px - env(safe-area-inset-top));background-color:var(--grey);color:var(--su-scuro);min-height:min(92vh,820px);display:flex;align-items:flex-end}
+/* velatura: scura solo dove c'è il testo (sinistra e fondo), leggera a destra per lasciar vedere le linee del tetto */
+.hero::before{content:"";position:absolute;inset:0;background:
+  linear-gradient(90deg,rgba(28,28,25,.80) 0%,rgba(28,28,25,.55) 42%,rgba(28,28,25,.12) 78%,rgba(28,28,25,0) 100%),
+  linear-gradient(180deg,rgba(28,28,25,.35) 0%,rgba(28,28,25,0) 22%,rgba(28,28,25,0) 62%,rgba(63,63,57,.92) 100%)}
+@media (max-width:700px){.hero::before{background:linear-gradient(180deg,rgba(28,28,25,.45) 0%,rgba(28,28,25,.62) 45%,rgba(63,63,57,.95) 100%)}}
+.hero .wrap{position:relative;width:100%;padding-top:180px;padding-bottom:96px}
+.hero h1{font-size:clamp(29px,5.4vw,72px);line-height:1.02;letter-spacing:-.03em;max-width:980px}
+.hero .lead{max-width:50ch;font-size:20px;color:var(--su-scuro-2);margin:28px 0 36px}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap}
+.hero .fatti{display:flex;gap:40px;flex-wrap:wrap;margin:64px 0 0;padding:28px 0 0;border-top:1px solid rgba(255,255,255,.18);list-style:none;font-size:16px;color:var(--su-scuro-2)}
+.hero .fatti b{color:var(--su-scuro);font-weight:700}
+@media (max-width:700px){.hero .fatti{gap:14px 28px}}
+
+/* ---------- servizi ---------- */
+.ambiti{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+@media (max-width:900px){.ambiti{grid-template-columns:1fr}}
+.ambito img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--r);background:var(--grey)}
+.ambito h3{margin:22px 0 8px}
+.ambito p{margin:0;color:var(--testo-2);font-size:17px}
+.nota-img{font-size:13px;color:var(--testo-2);margin:20px 0 0}
+
+.strati-blocco{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:48px 64px;align-items:center;margin:150px 0 112px}
+@media (max-width:900px){.strati-blocco{grid-template-columns:1fr;margin:80px 0}}
+.strati-blocco h3{font-size:clamp(24px,2.4vw,32px);line-height:1.1;letter-spacing:-.02em;margin-bottom:14px}
+.strati-blocco p{margin:0;color:var(--testo-2)}
+
+.elenco-servizi{display:grid;grid-template-columns:1fr 1fr;gap:0 64px;margin:0;padding:0;list-style:none;border-top:2px solid var(--grey)}
+@media (max-width:760px){.elenco-servizi{grid-template-columns:1fr}}
+.elenco-servizi li{padding:20px 0;border-bottom:1px solid var(--linea);scroll-margin-top:90px}
+.elenco-servizi h4{margin:0 0 4px;font-size:18px}
+.elenco-servizi p{margin:0;font-size:16px;color:var(--testo-2)}
+.elenco-servizi li:target h4{color:var(--sage-scuro)}
+/* comparsa dell'elenco servizi: la riga sotto si disegna da sinistra a destra e il testo entra
+   scivolando da sinistra, una voce dopo l'altra. Più leggibile della semplice salita, che su voci
+   così basse non si notava */
+@media (prefers-reduced-motion:no-preference){
+  .js .elenco-servizi li[data-rivela]{position:relative;border-bottom-color:transparent;transform:none;opacity:1}
+  .js .elenco-servizi li[data-rivela]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--linea);transform:scaleX(0);transform-origin:left;transition:transform 1s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i,0) * 70ms)}
+  .js .elenco-servizi li[data-rivela] > *{opacity:0;transform:translateX(-22px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i,0) * 70ms + 120ms)}
+  .js .elenco-servizi li[data-rivela] > p{transition-delay:calc(var(--i,0) * 70ms + 200ms)}
+  .js .elenco-servizi li[data-rivela].visto::after{transform:none}
+  .js .elenco-servizi li[data-rivela].visto > *{opacity:1;transform:none}
+}
+
+/* stratigrafia */
+.sezione{display:grid;grid-template-columns:minmax(0,1fr) 210px;border-bottom:3px solid var(--grey)}
+.strato{position:relative}
+.l{position:relative;display:flex;align-items:center;font-size:15px;line-height:1.15;padding-left:14px;text-decoration:none;color:var(--testo)}
+.l::before{content:"";position:absolute;left:-40px;width:48px;top:50%;border-top:1px solid var(--grey)}
+.l::after{content:"";position:absolute;left:-42px;top:calc(50% - 2px);width:5px;height:5px;border-radius:50%;background:var(--grey)}
+a.l:hover{color:var(--sage-scuro);text-decoration:underline}
+.manto{height:42px;background-color:#3e3f3b;background-image:radial-gradient(#6c6d66 1px,transparent 1.3px),radial-gradient(#2a2a27 1px,transparent 1.3px);background-size:6px 6px,7px 7px;background-position:0 0,3px 2px}
+.guaina{height:16px;background:#262622}
+.pir{height:76px;background:#cdb85a;background-image:repeating-linear-gradient(90deg,transparent 0 159px,rgba(0,0,0,.16) 159px 161px)}
+.barriera{height:12px;background:linear-gradient(#cfd2cc,#a3a79f)}
+.massetto{height:34px;background:#a9a99c;background-image:radial-gradient(rgba(0,0,0,.18) 1px,transparent 1.5px);background-size:9px 11px}
+.soletta{height:68px;background:#8e8f86;background-image:repeating-linear-gradient(45deg,transparent 0 9px,rgba(60,60,54,.45) 9px 10px)}
+@media (max-width:700px){.sezione{grid-template-columns:minmax(0,1fr) 140px}.l{font-size:12.5px;padding-left:10px}.l::before{left:-16px;width:22px}.l::after{left:-18px}}
+/* parallasse: allo scroll gli strati arrivano separati (esploso) e si compattano.
+   --p va da 0 (esploso) a 1 (posato) ed è aggiornato da sito.js; senza JS resta 1. */
+.sezione{--p:1}
+.sezione>*{--k:0;transform:translateY(calc((var(--p) - 1) * var(--k) * 28px));will-change:transform}
+.sezione .strato{box-shadow:0 calc((1 - var(--p)) * 14px) calc((1 - var(--p)) * 22px) rgba(40,40,35,calc((1 - var(--p)) * .35))}
+.sezione .l{opacity:calc(.35 + var(--p) * .65)}
+
+
+/* ---------- lavori ---------- */
+.strumenti-lavori{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px 32px;margin:-28px 0 36px}
+.filtri{display:flex;flex-wrap:wrap;gap:8px}
+.filtri button{transition:background .15s,border-color .15s;font:inherit;font-size:15px;background:transparent;color:var(--su-scuro);border:1px solid var(--linea-scura);padding:7px 14px;border-radius:99px;cursor:pointer}
+.filtri button span{opacity:.6;margin-left:2px}
+.filtri button:hover{border-color:var(--su-scuro-2)}
+/* il selezionato si riconosce dal riempimento verde, non dal grassetto: stessa larghezza, gli altri non si spostano */
+.filtri button[aria-pressed="true"]{background:var(--sage);border-color:var(--sage);color:#2f2f2a}
+.filtri button[aria-pressed="true"] span{opacity:1}
+/* premuto (selezionato o no): verde scuro finché tieni premuto */
+.filtri button:active,.filtri button[aria-pressed="true"]:active{background:var(--sage-premuto);border-color:var(--sage-premuto);color:#2f2f2a}
+.griglia-lavori{display:grid;grid-template-columns:repeat(3,1fr);gap:40px 28px}
+@media (max-width:900px){.griglia-lavori{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.griglia-lavori{grid-template-columns:1fr}}
+.griglia-lavori a{color:var(--su-scuro);text-decoration:none;display:flex;flex-direction:column}
+.griglia-lavori a[hidden]{display:none}
+.griglia-lavori img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:var(--r);background:var(--grey-3)}
+.griglia-lavori h3{font-size:18px;line-height:1.25;margin:16px 0 6px}
+.griglia-lavori small{color:var(--su-scuro-2);font-size:15px;line-height:1.5;display:block}
+.griglia-lavori a:hover h3{text-decoration:underline;text-decoration-color:var(--sage);text-decoration-thickness:2px}
+/* il primo lavoro visibile occupa due colonne e due righe */
+@media (min-width:901px){
+  .griglia-lavori a.in-evidenza{grid-column:span 2;grid-row:span 2}
+  .griglia-lavori a.in-evidenza img{flex:1;aspect-ratio:auto;min-height:0;height:100%}
+  .griglia-lavori a.in-evidenza h3{font-size:24px}
+}
+.altri{text-align:center;margin:48px 0 0}
+.nessuno{color:var(--su-scuro-2)}
+
+/* ---------- zone + domande ---------- */
+.due-col{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:48px 64px}
+@media (max-width:860px){.due-col{grid-template-columns:1fr}}
+.zone-testo{font-size:clamp(20px,2vw,26px);line-height:1.35;font-weight:700;letter-spacing:-.01em;margin:0}
+.zone-testo span{font-weight:400;color:var(--testo-2)}
+.province{color:var(--testo-2);font-size:16px;margin:24px 0 0}
+.faq{border-top:2px solid var(--grey)}
+details{border-bottom:1px solid var(--linea);padding:20px 0}
+summary{cursor:pointer;font-weight:700;font-size:18.5px;list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:baseline}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-weight:400;font-size:24px;line-height:1;color:var(--sage-scuro)}
+details[open] summary::after{content:"−"}
+details p{color:var(--testo-2);margin:10px 0 0;max-width:62ch}
+.sotto{margin-top:var(--sez)}
+
+/* ---------- contatti ---------- */
+.contatti-griglia{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:56px 80px;align-items:start}
+@media (max-width:900px){.contatti-griglia{grid-template-columns:1fr}}
+.modulo{display:grid;grid-template-columns:1fr 1fr;gap:18px 18px}
+.modulo .pieno{grid-column:1/-1}
+@media (max-width:600px){.modulo{grid-template-columns:1fr}}
+.campo{display:flex;flex-direction:column;gap:7px}
+.campo label{font-size:15px;font-weight:700;color:var(--su-scuro)}
+.campo label span{font-weight:400;color:var(--su-scuro-2)}
+.campo input,.campo textarea{font:inherit;font-size:17px;padding:13px 14px;border:1px solid var(--linea-scura);background:var(--grey-2);color:var(--su-scuro);border-radius:var(--r);width:100%}
+.campo input::placeholder,.campo textarea::placeholder{color:#8d8d85}
+.campo input:focus,.campo textarea:focus{outline:none;border-color:var(--sage);box-shadow:0 0 0 3px rgba(147,199,161,.35)}
+.campo [aria-invalid="true"]{border-color:#e08a7a}
+/* gli errori non aggiungono righe: stanno sulla stessa riga dell'etichetta, allineati a destra
+   (per il consenso, nello spazio già riservato sotto la casella), così il form non si allunga e il
+   pulsante di invio non si sposta */
+.errore{color:#f0a493;font-size:14px;font-weight:700;margin:0;line-height:1.3}
+.campo{position:relative}
+.campo .errore{position:absolute;top:1px;right:0;text-align:right}
+.consenso{position:relative;margin-bottom:12px}
+.consenso .errore{position:absolute;left:30px;top:100%;margin-top:4px}
+.consenso{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;font-size:15px;color:var(--su-scuro-2)}
+.consenso>span{flex:1}
+.consenso input{width:20px;height:20px;margin-top:2px;accent-color:var(--sage)}
+
+.invio{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px}
+.invio a{font-size:16px}
+.esito-invio{padding:22px 24px;border-left:4px solid var(--sage);background:var(--grey-2);border-radius:var(--r)}
+.esito-invio h3{margin:0 0 6px}
+.esito-invio p{margin:0;color:var(--su-scuro-2)}
+.hp{position:absolute;left:-9999px}
+.recapiti h3{font-size:16px;font-weight:700;color:var(--su-scuro-2);margin:0 0 8px}
+.tel{display:inline-block;color:var(--su-scuro);text-decoration:none;font-weight:800;font-size:clamp(30px,3.4vw,44px);line-height:1}
+.tel:hover{text-decoration:underline}
+.recapiti ul{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:12px;font-size:17px}
+.recapiti li span{color:var(--su-scuro-2)}
+/* QR code del contatto: piccolo nei recapiti; toccandolo si apre grande a tutto schermo, così
+   Marcello può farlo inquadrare a un cliente dal proprio telefono */
+.qr-contatto{display:flex;gap:18px;align-items:center;margin:28px 0 0}
+.qr-contatto .qr{flex:none;width:124px;padding:0;border:0;background:#fff;border-radius:var(--r);cursor:zoom-in;line-height:0}
+.qr-contatto .qr svg{width:100%;height:auto;border-radius:var(--r)}
+.qr-contatto b{display:block;color:var(--su-scuro);font-size:16px}
+.qr-contatto p{margin:4px 0 2px;font-size:15px;color:var(--su-scuro-2);line-height:1.45}
+.qr-contatto a{font-size:15px}
+/* il file del contatto serve solo dal telefono: dal computer si inquadra il QR */
+@media (hover:hover) and (pointer:fine){.qr-contatto .solo-telefono{display:none}}
+.qr-grande{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:#fff;color:var(--testo)}
+.qr-grande::backdrop{background:#fff}
+.qr-grande-box{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));text-align:center}
+.qr-grande-box svg{width:min(82vw,62vh,520px);height:auto}
+.qr-grande-box p{margin:0;font-size:18px;line-height:1.5;color:var(--testo-2)}
+.qr-grande-box p b{color:var(--testo)}
+
+footer{background:var(--grey-2);color:var(--su-scuro-2);font-size:14px;padding:28px 0}
+footer a{color:var(--su-scuro-2)}
+
+/* ---------- torna su: cerchio in vetro come l'header, in basso a destra; compare dopo una
+   schermata e mezza di scroll. Su mobile sta sopra la barra WhatsApp / preventivo ---------- */
+.su{position:fixed;right:24px;bottom:24px;z-index:35;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(75,75,68,.72);-webkit-backdrop-filter:saturate(170%) blur(18px);backdrop-filter:saturate(170%) blur(18px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .3s,visibility .3s,transform .35s cubic-bezier(.2,.7,.2,1),background .15s;-webkit-tap-highlight-color:transparent}
+.su.visibile{opacity:1;visibility:visible;transform:none}
+.su:hover{background:rgba(75,75,68,.9)}
+.su:hover svg{color:var(--sage)}
+.su:active{background:var(--grey)}
+@media (max-width:700px){.su{right:16px;bottom:calc(76px + 14px + env(safe-area-inset-bottom));width:44px;height:44px}}
+@media (prefers-reduced-motion:reduce){.su{transition:opacity .2s,visibility .2s;transform:none}}
+
+/* ---------- barra mobile: WhatsApp e Richiedi preventivo ----------
+   compare dal basso quando i bottoni dell'apertura escono dallo schermo (nelle altre pagine dopo 200 px di scroll) */
+.barra-mobile{display:none}
+@media (max-width:700px){
+  .barra-mobile{transform:translateY(110%);transition:transform .35s cubic-bezier(.2,.7,.2,1);display:grid;grid-template-columns:1fr 1.25fr;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(63,63,57,.88);-webkit-backdrop-filter:saturate(170%) blur(18px);backdrop-filter:saturate(170%) blur(18px);border-top:1px solid rgba(255,255,255,.14)}
+  .barra-mobile a{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-weight:700;font-size:16px;padding:14px 8px;border-radius:var(--r);white-space:nowrap}
+  .barra-mobile .wa{color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.75)}
+  .barra-mobile .prev{background:var(--sage);color:#2f2f2a}
+  /* lo spazio sotto la barra lo prende il footer (stesso colore), non il body: niente righe bianche in fondo */
+  footer{padding-bottom:calc(28px + 76px + env(safe-area-inset-bottom))}
+}
+
+/* segnaposto (TODO-): non evidenziati a video; la build li elenca e tiene il sito in noindex finché ci sono */
+mark.todo{background:none;color:inherit;padding:0}
+
+/* ---------- pagina lavoro ---------- */
+/* nelle schede lavoro, quando il sito è aperto come app (senza il tasto indietro di Safari) */
+.torna{display:inline-block;margin:28px 0 0;font-weight:700;text-decoration:none;color:var(--testo)}
+.torna:hover{text-decoration:underline;text-decoration-color:var(--sage)}
+.crumbs{font-size:15px;color:var(--testo-2);margin:32px 0 40px}
+.torna+.crumbs{margin-top:10px}
+.crumbs a{color:var(--testo-2)}
+.job h1{font-size:clamp(30px,4vw,48px);line-height:1.08;letter-spacing:-.025em;margin:0 0 36px;max-width:22ch}
+.scheda{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));margin:0 0 40px;padding:0;border-top:2px solid var(--grey)}
+.scheda div{padding:14px 16px 14px 0;border-bottom:1px solid var(--linea)}
+.scheda dt{font-size:14px;color:var(--testo-2)}
+.scheda dd{margin:2px 0 0;font-weight:700}
+.job .testo{max-width:66ch;font-size:19px}
+.gallery{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));margin:40px 0}
+.gallery figure{margin:0}.gallery img{border-radius:var(--r)}.gallery figcaption{font-size:15px;color:var(--testo-2);padding-top:8px}
+.job .btn{margin-bottom:80px}
+.pd{margin:40px 0;max-width:1000px}
+.pd-area{position:relative;overflow:hidden;background:var(--grey);border-radius:var(--r)}
+.pd-area img{width:100%;aspect-ratio:3/2;object-fit:cover}
+.pd-prima{position:absolute;inset:0;height:100%;clip-path:inset(0 calc(100% - var(--pos)) 0 0)}
+.pd-area::after{content:"";position:absolute;top:0;bottom:0;left:var(--pos);width:3px;margin-left:-1px;background:var(--sage);pointer-events:none}
+.pd-l{position:absolute;bottom:12px;background:var(--grey);color:var(--su-scuro);font-size:14px;font-weight:700;padding:4px 10px;border-radius:var(--r)}
+.pd-l1{left:12px}.pd-l2{right:12px}
+.pd-cursore input{width:100%;margin:12px 0 0;accent-color:var(--sage-scuro)}
+.pd figcaption{font-size:15px;color:var(--testo-2);padding-top:6px}
+
+/* header: vetro scuro sopra le sezioni scure, vetro chiaro sopra quelle chiare */
+.top.su-chiaro{color:var(--testo);background:rgba(255,255,255,.72);border-bottom-color:rgba(75,75,68,.14)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.top.su-chiaro{background:rgba(255,255,255,.97)}}
+.top.su-chiaro .brand,.top.su-chiaro .nav a,.top.su-chiaro .call{color:var(--testo)}
+.top.su-chiaro .brand small{color:var(--testo-2)}
+
+.top,.top .brand,.top .nav a,.top .call{transition:background-color .25s,color .25s,border-color .25s,min-height .2s}
+.top.subito,.top.subito *{transition:none!important}
+
+/* prima / dopo in home: grande, dentro la sezione lavori */
+.pd-home{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,3fr);gap:28px 40px;align-items:end;margin:0 0 72px}
+@media (max-width:900px){.pd-home{grid-template-columns:1fr}}
+.pd-home .pd{margin:0;max-width:none}
+.pd-home h3{font-size:22px;letter-spacing:-.015em;margin:0 0 10px}
+.pd-home p{margin:0 0 14px;color:var(--su-scuro-2);font-size:16px}
+.pd-area{cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.pd-area img{-webkit-user-drag:none;pointer-events:none}
+.pd-maniglia{position:absolute;top:50%;left:var(--pos);width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:var(--sage);box-shadow:0 2px 10px rgba(0,0,0,.35);pointer-events:none}
+.pd-maniglia::before,.pd-maniglia::after{content:"";position:absolute;top:50%;width:0;height:0;margin-top:-6px;border:6px solid transparent}
+.pd-maniglia::before{left:7px;border-right-color:#2f2f2a}.pd-maniglia::after{right:7px;border-left-color:#2f2f2a}
+.scuro .pd-cursore input{accent-color:var(--sage)}
+/* il cursore resta per tastiera e lettori di schermo, ma non si vede: si trascina sull'immagine */
+.pd-cursore input{position:absolute;width:1px;height:1px;opacity:0;margin:0}
+.pd:focus-within .pd-area{outline:3px solid var(--sage);outline-offset:3px}
+
+/* animazione del logo nell'header ("Posa"), un unico corpo elastico: il tetto cade sulle lettere,
+   la M e la C si schiacciano e il tetto scende con loro; le lettere tornano su come una molla e
+   rilanciano il tetto, che ricade con un secondo colpo più leggero; poi tutto oscilla e si smorza
+   insieme. Per ultimo l'accento esce dalla gronda con lo stesso carattere elastico.
+   Durata delle lettere e del tetto: 1,4 s con gli stessi istanti chiave; 687 è l'altezza delle
+   lettere in unità del disegno, così lo spostamento del tetto segue la cima delle lettere schiacciate.
+   All'apertura e al passaggio del mouse; mentre si naviga, ogni tanto lo stesso movimento senza
+   la caduta dall'alto (classe .pulsa, gestita da sito.js). */
+.lg-copertura,.lg-lettere{transform-box:fill-box;transform-origin:50% 100%}
+.lg-accento{transform-box:fill-box;transform-origin:100% 85%}
+@media (prefers-reduced-motion:no-preference){
+  /* fill "backwards": a fine animazione non resta nessuna trasformazione applicata, il logo torna un normale disegno vettoriale */
+  .logo-anim.anima .lg-copertura{animation:lg-posa 1.4s backwards}
+  .logo-anim.anima .lg-lettere{animation:lg-schiaccia 1.4s backwards}
+  .logo-anim.anima .lg-accento{animation:lg-rimbalzo 1.1s .8s backwards}
+  /* ogni tanto, mentre si naviga: lo stesso movimento elastico completo, ma il tetto non esce
+     dal logo; si solleva di poco e ricade sulle lettere */
+  .logo-anim.pulsa .lg-copertura{animation:lg-sobbalzo 1.4s backwards}
+  .logo-anim.pulsa .lg-lettere{animation:lg-schiaccia 1.4s backwards}
+  .logo-anim.pulsa .lg-accento{animation:lg-rimbalzo 1.1s .8s backwards}
+}
+@keyframes lg-posa{
+  0%{opacity:0;transform:translateY(-260px);animation-timing-function:cubic-bezier(.5,0,.9,.6)}
+  26%{opacity:1;transform:translateY(0) scale(1,.9);animation-timing-function:cubic-bezier(.2,.8,.3,1)}
+  31%{transform:translateY(220px) scale(1.14,.8);animation-timing-function:ease-in-out}
+  37%{transform:translateY(-82px) scale(.92,1.08);animation-timing-function:cubic-bezier(.2,.6,.4,1)}
+  41%{transform:translateY(-130px);animation-timing-function:cubic-bezier(.6,0,.9,.6)}
+  46%{transform:translateY(0) scale(1,.92);animation-timing-function:cubic-bezier(.2,.8,.3,1)}
+  50%{transform:translateY(137px) scale(1.09,.88);animation-timing-function:ease-in-out}
+  57%{transform:translateY(-55px) scale(.95,1.04);animation-timing-function:ease-in-out}
+  65%{transform:translateY(34px) scale(1.04,.97);animation-timing-function:ease-in-out}
+  74%{transform:translateY(-21px) scale(.98,1.01);animation-timing-function:ease-in-out}
+  84%{transform:translateY(7px) scale(1.01,1);animation-timing-function:ease-in-out}
+  100%{opacity:1;transform:none}
+}
+@keyframes lg-sobbalzo{
+  0%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}
+  12%{transform:translateY(-110px);animation-timing-function:cubic-bezier(.5,0,.9,.6)}
+  26%{transform:translateY(0) scale(1,.9);animation-timing-function:cubic-bezier(.2,.8,.3,1)}
+  31%{transform:translateY(220px) scale(1.14,.8);animation-timing-function:ease-in-out}
+  37%{transform:translateY(-82px) scale(.92,1.08);animation-timing-function:cubic-bezier(.2,.6,.4,1)}
+  41%{transform:translateY(-130px);animation-timing-function:cubic-bezier(.6,0,.9,.6)}
+  46%{transform:translateY(0) scale(1,.92);animation-timing-function:cubic-bezier(.2,.8,.3,1)}
+  50%{transform:translateY(137px) scale(1.09,.88);animation-timing-function:ease-in-out}
+  57%{transform:translateY(-55px) scale(.95,1.04);animation-timing-function:ease-in-out}
+  65%{transform:translateY(34px) scale(1.04,.97);animation-timing-function:ease-in-out}
+  74%{transform:translateY(-21px) scale(.98,1.01);animation-timing-function:ease-in-out}
+  84%{transform:translateY(7px) scale(1.01,1);animation-timing-function:ease-in-out}
+  100%{transform:none}
+}
+@keyframes lg-schiaccia{
+  0%,26%{transform:none;animation-timing-function:cubic-bezier(.2,.8,.3,1)}
+  31%{transform:scale(1.14,.68);animation-timing-function:ease-in-out}
+  37%{transform:scale(.92,1.12);animation-timing-function:ease-in-out}
+  42%{transform:scale(1.04,.94);animation-timing-function:ease-in-out}
+  46%{transform:none;animation-timing-function:cubic-bezier(.2,.8,.3,1)}
+  50%{transform:scale(1.09,.8);animation-timing-function:ease-in-out}
+  57%{transform:scale(.95,1.08);animation-timing-function:ease-in-out}
+  65%{transform:scale(1.04,.95);animation-timing-function:ease-in-out}
+  74%{transform:scale(.98,1.03);animation-timing-function:ease-in-out}
+  84%{transform:scale(1.01,.99);animation-timing-function:ease-in-out}
+  100%{transform:none}
+}
+@keyframes lg-rimbalzo{
+  0%{transform:scale(0) rotate(-14deg);animation-timing-function:cubic-bezier(.2,.8,.3,1)}
+  26%{transform:scale(1.38) rotate(6deg);animation-timing-function:ease-in-out}
+  40%{transform:scale(.8) rotate(-5deg);animation-timing-function:ease-in-out}
+  54%{transform:scale(1.16) rotate(3deg);animation-timing-function:ease-in-out}
+  68%{transform:scale(.93) rotate(-1.5deg);animation-timing-function:ease-in-out}
+  82%{transform:scale(1.04) rotate(.5deg);animation-timing-function:ease-in-out}
+  100%{transform:none}
+}
+
+/* ============================================================
+   Movimento. Tutto si spegne con "riduci movimento".
+   ============================================================ */
+.hero-bg{position:absolute;inset:0;background-size:cover;background-position:center}
+.hero::before{z-index:1}
+.hero .wrap{z-index:2}
+.foto{display:block;overflow:hidden;border-radius:var(--r)}
+.foto img{border-radius:0}
+.ambito .foto img{transform:translateY(var(--py,0px)) scale(1.12);will-change:transform}
+.griglia-lavori .foto img{transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.griglia-lavori a:hover .foto img{transform:scale(1.045)}
+.griglia-lavori a.in-evidenza .foto{flex:1;min-height:0;display:flex}
+@media (prefers-reduced-motion:no-preference){
+  /* apertura: la foto si avvicina lentamente, i testi entrano uno dopo l'altro */
+  .hero-bg{animation:hero-zoom 2.4s cubic-bezier(.2,.7,.2,1) both}
+  .hero h1,.hero .lead,.hero .cta,.hero .fatti{animation:entra .8s cubic-bezier(.2,.7,.2,1) both}
+  .hero h1{animation-delay:.15s}.hero .lead{animation-delay:.35s}.hero .cta{animation-delay:.5s}.hero .fatti{animation-delay:.65s}
+  @keyframes hero-zoom{from{transform:scale(1.12)}to{transform:none}}
+  @keyframes entra{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+  /* comparsa allo scroll, una volta sola */
+  .js [data-rivela]{opacity:0;transform:translateY(28px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i,0) * 90ms)}
+  /* su mobile le comparse sono più corte e più calme: lo scroll col dito è veloce e 28 px sembrano un salto */
+  @media (max-width:700px){.js [data-rivela]{transform:translateY(14px);transition-duration:1s,1s;transition-delay:calc(var(--i,0) * 60ms)}}
+  .js [data-rivela].visto{opacity:1;transform:none}
+}
+@media (prefers-reduced-motion:reduce){.ambito .foto img{transform:none}.griglia-lavori .foto img{transition:none}}
+
+/* chi è Marcello */
+.chi{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:48px 64px;align-items:center} /* stessa griglia di testate, zone e domande: le colonne di testo partono tutte dallo stesso punto */
+@media (max-width:860px){.chi{grid-template-columns:1fr}}
+/* foto di Marcello in un cerchio: la foto è più grande del cerchio (180% della larghezza, spostata
+   perché Marcello stia verso il centro) e scorre dall'alto verso il basso con lo scroll (--cy, da sito.js) */
+.chi-foto{margin:0;position:relative;aspect-ratio:1;border-radius:50%;overflow:hidden;background:var(--grey);max-width:460px;justify-self:start;width:100%}
+.chi-foto img{position:absolute;top:0;left:-80%;width:180%;max-width:none;height:auto;transform:translateY(calc(var(--cy,-10) * 1%));will-change:transform}
+.chi-foto img[src$=".svg"]{left:0;width:100%;height:100%;object-fit:cover;transform:none}
+.chi h2{margin-bottom:24px}
+.chi p{margin:0 0 16px;max-width:60ch;color:var(--testo-2)}
+.chi p strong{color:var(--testo);font-weight:700}
+.chi-fatti{display:grid;grid-template-columns:repeat(2,1fr);gap:0 32px;margin:32px 0 0;border-top:2px solid var(--grey)}
+.chi-fatti div{padding:16px 0;border-bottom:1px solid var(--linea)}
+.chi-fatti dt{font-size:clamp(24px,2.4vw,32px);font-weight:800;letter-spacing:-.02em;color:var(--testo)}
+.chi-fatti dd{margin:2px 0 0;font-size:15px;color:var(--testo-2)}
+
+/* ---------- mobile ---------- */
+@media (max-width:700px){
+  /* header: logo e nome centrati (a destra non ci sono menu né bottoni) */
+  .top .wrap{justify-content:center}
+  /* sottotitolo sotto il nome sempre visibile */
+  .brand small{display:block;font-size:12px}
+  /* immagini a tutta larghezza: escono dal margine della pagina e perdono gli angoli arrotondati */
+  .ambito .foto,.griglia-lavori .foto,.pd-home .pd-area,.gallery figure,.job .pd .pd-area{margin-left:-28px;margin-right:-28px;border-radius:0}
+  .gallery img{border-radius:0}
+  .chi-foto{width:82%;margin:0 auto}
+  .pd-home .pd-area{border-radius:0}
+  .gallery{grid-template-columns:1fr}
+  .gallery figcaption{padding-left:28px;padding-right:28px}
+  /* stratigrafia a tutta larghezza; l'effetto esploso resta, con un'escursione ridotta (max 5×16 px)
+     e uno spazio sopra che la contiene, così gli strati non coprono il testo */
+  .sezione{margin:96px -28px 0;grid-template-columns:minmax(0,1fr) 132px}
+  .sezione>*{transform:translateY(calc((var(--p) - 1) * var(--k) * 16px))}
+  .sezione .l{padding-right:16px}
+}
+
+/* titolo d'apertura su mobile: "Impermeabilizzazione" occupa tutta la larghezza utile
+   (schermo meno 2×28 px di margine) e "di" va a capo. 0,098 = 100 / larghezza della parola a 100 px in Manrope 800 */
+@media (max-width:700px){
+  .hero h1{font-size:min(calc((100vw - 56px) * .098), 56px);hyphens:none;overflow-wrap:normal;line-height:1.05}
+  .h1-parola{display:block}
+}
+@media (max-width:700px){.barra-mobile.visibile{transform:none}}
+@media (max-width:700px) and (prefers-reduced-motion:reduce){.barra-mobile{transition:none}}

@@ -1,0 +1,90 @@
+[
+  {
+    "id": "impermeabilizzazioni",
+    "nome": "Impermeabilizzazione tetti e coperture",
+    "breve": "Guaine bituminose e manti sintetici in PVC, TPO, EPDM e HDPE per tetti piani e a falda.",
+    "testo": "Impermeabilizzazione di tetti piani e a falda con guaine bituminose elastomeriche e plastomeriche o con manti sintetici in PVC, TPO, EPDM e HDPE. Rifacimento completo o sovrapposizione sulla vecchia guaina quando il supporto lo consente.",
+    "gruppo": "Sul tetto",
+    "etichetta": "Impermeabilizzazioni"
+  },
+  {
+    "id": "coibentazione",
+    "nome": "Isolamento termico e coibentazione del tetto",
+    "breve": "Coibentazione sotto il manto impermeabile per ridurre dispersioni e condensa.",
+    "testo": "Posa di pannelli isolanti e barriere al vapore sotto il manto impermeabile, per ridurre le dispersioni di calore, evitare la condensa e migliorare la classe energetica dell'edificio.",
+    "gruppo": "Sul tetto",
+    "etichetta": "Isolamento"
+  },
+  {
+    "id": "ricerca-perdite",
+    "nome": "Ricerca perdite e infiltrazioni",
+    "breve": "Individuazione del punto di ingresso dell'acqua prima di intervenire.",
+    "testo": "Ispezione della copertura per individuare il punto esatto da cui entra l'acqua, così da riparare solo dove serve invece di rifare tutto il tetto.",
+    "gruppo": "Prima e dopo il cantiere",
+    "etichetta": "Ricerca perdite"
+  },
+  {
+    "id": "manutenzione",
+    "nome": "Ispezione e manutenzione coperture",
+    "breve": "Controlli periodici di guaine, scarichi, giunti e lattoneria.",
+    "testo": "Controlli periodici di guaine, bocchettoni di scarico, giunti e lattoneria per allungare la vita della copertura e prevenire infiltrazioni.",
+    "gruppo": "Prima e dopo il cantiere",
+    "etichetta": "Manutenzione"
+  },
+  {
+    "id": "lattoneria",
+    "nome": "Lattoneria",
+    "breve": "Grondaie, pluviali, scossaline e converse in rame, alluminio e acciaio.",
+    "testo": "Realizzazione e sostituzione di grondaie, pluviali, scossaline, converse e bordi in rame, alluminio preverniciato e acciaio.",
+    "gruppo": "Bordi e sicurezza",
+    "etichetta": "Lattoneria"
+  },
+  {
+    "id": "linee-vita",
+    "nome": "Linee vita e parapetti",
+    "breve": "Sistemi anticaduta per lavorare in sicurezza sulla copertura.",
+    "testo": "Installazione di linee vita, ancoraggi e parapetti per l'accesso in sicurezza alla copertura, come richiesto dalle normative regionali.",
+    "gruppo": "Bordi e sicurezza",
+    "etichetta": "Linee vita"
+  },
+  {
+    "id": "tetti-verdi",
+    "nome": "Tetti verdi e giardini pensili",
+    "breve": "Stratigrafie impermeabili antiradice per coperture a verde.",
+    "testo": "Impermeabilizzazione con membrane antiradice e stratigrafie drenanti per tetti verdi estensivi e intensivi e giardini pensili.",
+    "gruppo": "Sul tetto",
+    "etichetta": "Tetti verdi"
+  },
+  {
+    "id": "terrazzi-balconi",
+    "nome": "Terrazzi, balconi, box e autorimesse",
+    "breve": "Impermeabilizzazione di terrazzi, balconi, solette di box e autorimesse.",
+    "testo": "Impermeabilizzazione di terrazzi, balconi, solette carrabili di box e autorimesse, muri controterra e vasche.",
+    "gruppo": "Terrazzi, box e interrati",
+    "etichetta": "Terrazzi e box"
+  },
+  {
+    "id": "giunti-carotaggi",
+    "nome": "Giunti di dilatazione, perforazioni e carotaggi",
+    "breve": "Opere accessorie per coperture civili e industriali.",
+    "testo": "Realizzazione e ripristino di giunti di dilatazione, perforazioni e carotaggi per passaggi impiantistici e scarichi.",
+    "gruppo": "Bordi e sicurezza",
+    "etichetta": "Giunti e carotaggi"
+  },
+  {
+    "id": "fotovoltaico",
+    "nome": "Coperture predisposte per il fotovoltaico",
+    "breve": "Copertura impermeabile pronta per l'installazione dei pannelli.",
+    "testo": "Rifacimento della copertura in vista dell'installazione di un impianto fotovoltaico, con fissaggi e passaggi impermeabilizzati correttamente.",
+    "gruppo": "Sul tetto",
+    "etichetta": "Fotovoltaico"
+  },
+  {
+    "id": "progettazione",
+    "nome": "Sopralluogo gratuito, progettazione e pratiche",
+    "breve": "Sopralluogo gratuito, scelta della soluzione e supporto alle pratiche tecniche.",
+    "testo": "Sopralluogo gratuito e senza impegno, scelta della stratigrafia più adatta e supporto alle pratiche tecniche necessarie per l'intervento.",
+    "gruppo": "Prima e dopo il cantiere",
+    "etichetta": "Progettazione"
+  }
+]

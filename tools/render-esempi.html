@@ -1,0 +1,259 @@
+<!doctype html><html><body style="margin:0;background:#000">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+const W = 1800, H = 1200;
+const params = new URLSearchParams(location.search);
+const which = params.get("s") || "piano";
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.setPixelRatio(1);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.25;
+
+// cielo: gradiente scuro
+function skyTex(top, mid, bottom) {
+  const c = document.createElement("canvas"); c.width = 2; c.height = 512;
+  const g = c.getContext("2d").createLinearGradient(0, 0, 0, 512);
+  g.addColorStop(0, top); g.addColorStop(0.62, mid); g.addColorStop(1, bottom);
+  const x = c.getContext("2d"); x.fillStyle = g; x.fillRect(0, 0, 2, 512);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+// rumore per i materiali (granulosità di guaina / cls)
+function noiseTex(base, amp, size = 256, rep = 8) {
+  const c = document.createElement("canvas"); c.width = c.height = size;
+  const x = c.getContext("2d"), d = x.createImageData(size, size);
+  for (let i = 0; i < d.data.length; i += 4) { const n = base + (Math.random() - 0.5) * amp; d.data[i] = d.data[i + 1] = d.data[i + 2] = n; d.data[i + 3] = 255; }
+  x.putImageData(d, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); return t;
+}
+const box = (w, h, d, mat, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; scene.add(m); return m; };
+
+const sun = new THREE.DirectionalLight(0xf1e4c8, 3.2);
+sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.02;
+scene.add(sun); scene.add(sun.target);
+const hemi = new THREE.HemisphereLight(0x8ea4c0, 0x121212, 0.35); scene.add(hemi);
+const camera = new THREE.PerspectiveCamera(32, W / H, 0.1, 800);
+
+const coping = new THREE.MeshStandardMaterial({ color: 0x9aa1a6, metalness: 0.85, roughness: 0.32 });
+const parapetto = new THREE.MeshStandardMaterial({ color: 0x3b3d40, roughness: 0.9, map: noiseTex(120, 40, 256, 4) });
+
+function membrana(Lx, Lz, strip, color, rough = 0.75, y0 = 0) {
+  const tex = noiseTex(128, 70, 256, 6);
+  const mat = new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: 0.0 });
+  const seamMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(color).offsetHSL(0, 0, 0.04), roughness: rough * 0.8 });
+  const n = Math.floor(Lx / strip);
+  for (let i = 0; i < n; i++) {
+    const x = -Lx / 2 + strip * i + strip / 2;
+    box(strip - 0.01, 0.02, Lz, mat, x, y0 + 0.01, 0);
+    box(0.08, 0.018, Lz, seamMat, x + strip / 2 - 0.04, y0 + 0.028, 0); // sormonto saldato
+    // giunti di testa sfalsati
+    for (let z = -Lz / 2 + ((i % 2) ? 6 : 11); z < Lz / 2; z += 15) box(strip - 0.02, 0.016, 0.1, seamMat, x, y0 + 0.026, z);
+  }
+}
+function parapetti(Lx, Lz, h) {
+  const t = 0.3;
+  box(Lx + t * 2, h, t, parapetto, 0, h / 2, -Lz / 2 - t / 2); box(Lx + t * 2, h, t, parapetto, 0, h / 2, Lz / 2 + t / 2);
+  box(t, h, Lz, parapetto, -Lx / 2 - t / 2, h / 2, 0); box(t, h, Lz, parapetto, Lx / 2 + t / 2, h / 2, 0);
+  // scossalina di copertina
+  box(Lx + t * 2 + 0.1, 0.05, t + 0.12, coping, 0, h + 0.025, -Lz / 2 - t / 2); box(Lx + t * 2 + 0.1, 0.05, t + 0.12, coping, 0, h + 0.025, Lz / 2 + t / 2);
+  box(t + 0.12, 0.05, Lz, coping, -Lx / 2 - t / 2, h + 0.025, 0); box(t + 0.12, 0.05, Lz, coping, Lx / 2 + t / 2, h + 0.025, 0);
+  // risvolto della membrana sul parapetto
+  const ris = new THREE.MeshStandardMaterial({ color: 0x2b2d30, roughness: 0.8 });
+  box(Lx, 0.35, 0.02, ris, 0, 0.175, -Lz / 2 + 0.01); box(0.02, 0.35, Lz, ris, Lx / 2 - 0.01, 0.175, 0); box(0.02, 0.35, Lz, ris, -Lx / 2 + 0.01, 0.175, 0);
+}
+function bocchettone(x, z) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.06, 32), new THREE.MeshStandardMaterial({ color: 0x1a1a1a, metalness: 0.6, roughness: 0.4 }));
+  m.position.set(x, 0.05, z); m.receiveShadow = true; scene.add(m);
+}
+function lucernario(x, z, w, d) {
+  const base = box(w + 0.3, 0.45, d + 0.3, parapetto, x, 0.225, z);
+  const glass = new THREE.MeshStandardMaterial({ color: 0x0b1016, metalness: 0.9, roughness: 0.08 });
+  const g = new THREE.Mesh(new THREE.BoxGeometry(w, 0.3, d), glass); g.position.set(x, 0.6, z); g.castShadow = true; scene.add(g);
+  box(w + 0.34, 0.04, d + 0.34, coping, x, 0.47, z);
+}
+
+if (which === "prima" || which === "dopo") {
+  // stesso tetto, stessa inquadratura: guaina vecchia (prima) e manto nuovo (dopo)
+  const prima = which === "prima";
+  scene.background = skyTex("#2c2d29", "#4b4b44", "#8a8a78");
+  scene.fog = new THREE.Fog(0x4b4b44, 35, 110);
+  sun.color.set(0xfff4e0); sun.intensity = 2.6; hemi.intensity = 0.6;
+  const Lx = 26, Lz = 50;
+  box(200, 0.1, 200, new THREE.MeshStandardMaterial({ color: 0x2a2a27, roughness: 1 }), 0, -6, 0);
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  if (prima) {
+    // guaina vecchia: teli di tono diverso, rattoppi, bolle, ristagni, sporco
+    for (let i = 0; i < Math.floor(Lx / 1.0); i++) {
+      const x = -Lx / 2 + 0.5 + i * 1.0, c = new THREE.Color(0x3a3833).offsetHSL(0, 0, (rnd() - 0.5) * 0.035);
+      box(0.99, 0.02, Lz, new THREE.MeshStandardMaterial({ color: c, roughness: 0.95 }), x, 0.01, 0);
+    }
+    const rat = new THREE.MeshStandardMaterial({ color: 0x24231f, roughness: 0.9 });
+    for (let i = 0; i < 16; i++) { const m = box(0.6 + rnd() * 1.8, 0.025, 0.5 + rnd() * 1.6, rat, (rnd() - 0.5) * (Lx - 3), 0.03, (rnd() - 0.5) * (Lz - 4)); m.rotation.y = (rnd() - 0.5) * 0.6; }
+    const acqua = new THREE.MeshStandardMaterial({ color: 0x5b5f5c, metalness: 0.55, roughness: 0.12, transparent: true, opacity: 0.85 });
+    for (let i = 0; i < 9; i++) { const r = 0.8 + rnd() * 2.2; const m = new THREE.Mesh(new THREE.CircleGeometry(r, 40), acqua); m.rotation.x = -Math.PI / 2; m.scale.set(1, 0.55 + rnd() * 0.5, 1); m.position.set((rnd() - 0.5) * (Lx - 4), 0.045, (rnd() - 0.5) * (Lz - 6)); scene.add(m); }
+    const bolla = new THREE.MeshStandardMaterial({ color: 0x45433d, roughness: 0.8 });
+    for (let i = 0; i < 26; i++) { const r = 0.12 + rnd() * 0.25; const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), bolla); m.scale.y = 0.35; m.position.set((rnd() - 0.5) * (Lx - 2), 0.02, (rnd() - 0.5) * (Lz - 2)); m.castShadow = true; scene.add(m); }
+    const muschio = new THREE.MeshStandardMaterial({ color: 0x4d5434, roughness: 1 });
+    for (let i = 0; i < 14; i++) { const m = new THREE.Mesh(new THREE.CircleGeometry(0.2 + rnd() * 0.5, 16), muschio); m.rotation.x = -Math.PI / 2; m.position.set(-Lx / 2 + 0.4 + rnd() * 0.8, 0.04, (rnd() - 0.5) * Lz); scene.add(m); }
+  } else {
+    membrana(Lx, Lz, 2.05, 0x7d8285, 0.65);
+  }
+  parapetti(Lx, Lz, 0.9);
+  if (prima) { // scossaline ossidate
+    scene.traverse((o) => { if (o.material === coping) o.material = new THREE.MeshStandardMaterial({ color: 0x6b5a48, metalness: 0.4, roughness: 0.8 }); });
+  }
+  for (let z = -18; z <= 18; z += 12) bocchettone(-Lx / 2 + 1, z);
+  lucernario(5, -3, 1.6, 1.6); lucernario(5, 9, 1.6, 1.6);
+  sun.position.set(30, 16, 40); sun.target.position.set(0, 0, 0);
+  Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 200 });
+  camera.fov = 36; camera.updateProjectionMatrix();
+  camera.position.set(-9, 6.5, -27); camera.lookAt(3, 0, 3);
+}
+
+if (which === "hero2") {
+  // apertura: tetto piano scuro ma con luce radente che accende sormonti, bordi e lucernari
+  renderer.toneMappingExposure = 1.0;
+  scene.background = skyTex("#131412", "#8f8a70", "#b3ad8c");
+  scene.fog = new THREE.Fog(0x55534a, 45, 110);
+  const Lx = 32, Lz = 70;
+  box(200, 0.1, 200, new THREE.MeshStandardMaterial({ color: 0x1a1a18, roughness: 1 }), 0, -6, 0);
+  // teli scuri, sormonti più chiari e leggermente lucidi: sono loro a disegnare le linee
+  const tel = new THREE.MeshStandardMaterial({ color: 0x1f201e, roughness: 0.9 });
+  const sorm = new THREE.MeshStandardMaterial({ color: 0x8e9088, roughness: 0.35, metalness: 0.2 });
+  const strip = 2.05, n = Math.floor(Lx / strip);
+  for (let i = 0; i < n; i++) {
+    const x = -Lx / 2 + strip * i + strip / 2;
+    box(strip - 0.01, 0.02, Lz, tel, x, 0.01, 0);
+    box(0.07, 0.022, Lz, sorm, x + strip / 2 - 0.035, 0.032, 0);
+    for (let z = -Lz / 2 + ((i % 2) ? 6 : 13); z < Lz / 2; z += 15) box(strip - 0.02, 0.02, 0.07, sorm, x, 0.03, z);
+  }
+  // parapetti con scossaline metalliche lucide (prendono il riflesso)
+  const cop2 = new THREE.MeshStandardMaterial({ color: 0xd9dbd4, metalness: 0.9, roughness: 0.22 });
+  const par = new THREE.MeshStandardMaterial({ color: 0x2b2c29, roughness: 0.9 });
+  const t = 0.3, h = 0.9;
+  [[0, -Lz / 2 - t / 2, Lx + 2 * t, t], [-Lx / 2 - t / 2, 0, t, Lz], [Lx / 2 + t / 2, 0, t, Lz]].forEach(([x, z, w, d]) => {
+    box(w, h, d, par, x, h / 2, z); box(w + 0.1, 0.06, d + 0.12, cop2, x, h + 0.03, z);
+  });
+  // lucernari a nastro: vetro che riflette il cielo chiaro
+  const vetro = new THREE.MeshStandardMaterial({ color: 0x9fb4ad, metalness: 0.95, roughness: 0.06 });
+  for (let z = -18; z <= 22; z += 13) {
+    box(1.9, 0.4, 7.5, par, 6, 0.2, z);
+    const g = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.25, 7.3), vetro); g.position.set(6, 0.5, z); g.castShadow = true; scene.add(g);
+    box(1.95, 0.05, 7.55, cop2, 6, 0.42, z);
+  }
+  // luce radente calda da dietro-destra + luce fredda di contorno da sinistra
+  sun.color.set(0xffe9c8); sun.intensity = 2.7; sun.position.set(40, 6, 70); sun.target.position.set(0, 0, 0);
+  Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 220 });
+  const rim = new THREE.DirectionalLight(0xbfd8cc, 1.4); rim.position.set(-50, 12, 20); scene.add(rim);
+  hemi.intensity = 0.45; scene.environmentIntensity = 0.8;
+  camera.fov = 34; camera.updateProjectionMatrix();
+  camera.position.set(-12, 3.6, -33); camera.lookAt(4, 0, 8);
+}
+
+if (which === "piano") {
+  scene.background = skyTex("#242420", "#3c3c36", "#6e6a4c");
+  scene.fog = new THREE.Fog(0x3c3c36, 30, 90);
+  const Lx = 30, Lz = 60;
+  box(200, 0.1, 200, new THREE.MeshStandardMaterial({ color: 0x0c0c0d, roughness: 1 }), 0, -6, 0);
+  membrana(Lx, Lz, 2.05, 0x26282a, 0.92);
+  parapetti(Lx, Lz, 0.9);
+  for (let z = -20; z <= 20; z += 13) bocchettone(-Lx / 2 + 1, z);
+  lucernario(6, -4, 1.6, 1.6); lucernario(6, 8, 1.6, 1.6);
+  // unità tecniche
+  const imp = new THREE.MeshStandardMaterial({ color: 0x4a4e52, metalness: 0.5, roughness: 0.5 });
+  box(2.4, 1.3, 1.2, imp, -7, 0.75, 14); box(0.4, 0.1, 1.4, parapetto, -8, 0.05, 14); box(0.4, 0.1, 1.4, parapetto, -6, 0.05, 14);
+  sun.position.set(45, 5, 50); sun.target.position.set(0, 0, 0); sun.intensity = 2.4;
+  Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 200 });
+  if (params.get("cam") === "angolo") { camera.fov = 40; camera.updateProjectionMatrix(); camera.position.set(9.5, 1.6, -22.5); camera.lookAt(15, 0.3, -30); }
+  else { camera.position.set(-10, 3.2, -27); camera.lookAt(3, 0, 4); }
+}
+
+if (which === "capannone") {
+  scene.background = skyTex("#242420", "#33332e", "#46463f");
+  scene.fog = new THREE.Fog(0x33332e, 90, 260);
+  const Lx = 70, Lz = 44;
+  box(400, 0.1, 400, new THREE.MeshStandardMaterial({ color: 0x141516, roughness: 1, map: noiseTex(110, 30, 256, 40) }), 0, -8, 0);
+  box(Lx + 0.6, 8, Lz + 0.6, new THREE.MeshStandardMaterial({ color: 0x2d2f31, roughness: 0.9 }), 0, -4.05, 0);
+  membrana(Lx, Lz, 2.05, 0x6f7477, 0.7); // PVC chiaro
+  parapetti(Lx, Lz, 0.7);
+  for (let x = -26; x <= 26; x += 13) for (let z = -12; z <= 12; z += 12) lucernario(x, z, 3.2, 2);
+  for (let x = -30; x <= 30; x += 15) bocchettone(x, -Lz / 2 + 0.8);
+  // linea vita
+  const lv = new THREE.MeshStandardMaterial({ color: 0xa19d5e, metalness: 0.3, roughness: 0.5 });
+  for (let x = -32; x <= 32; x += 8) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.5, 12), lv); p.position.set(x, 0.27, 19); p.castShadow = true; scene.add(p); }
+  const cavo = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 64, 6), new THREE.MeshStandardMaterial({ color: 0xbfc4c7, metalness: 0.9, roughness: 0.3 }));
+  cavo.rotation.z = Math.PI / 2; cavo.position.set(0, 0.5, 19); scene.add(cavo);
+  sun.position.set(-60, 22, -40); sun.target.position.set(0, 0, 0); sun.intensity = 2.6;
+  Object.assign(sun.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60, near: 1, far: 300 });
+  camera.fov = 28; camera.updateProjectionMatrix();
+  if (params.get("cam") === "basso") { camera.fov = 34; camera.updateProjectionMatrix(); camera.position.set(31, 2.2, 16); camera.lookAt(0, 0, 4); }
+  else if (params.get("cam") === "lato") { camera.fov = 30; camera.updateProjectionMatrix(); camera.position.set(-64, 26, 30); camera.lookAt(4, -2, 0); }
+  else camera.position.set(52, 46, 62), camera.lookAt(-2, -2, -2);
+}
+
+if (which === "falda") {
+  scene.background = skyTex("#08090b", "#1c1f24", "#2b2724");
+  scene.fog = new THREE.Fog(0x1c1f24, 18, 70);
+  const pitch = THREE.MathUtils.degToRad(28);
+  const roof = new THREE.Group(); roof.rotation.x = -pitch; roof.position.set(0, 4, 0); scene.add(roof);
+  const lam = new THREE.MeshStandardMaterial({ color: 0x2f3236, metalness: 0.75, roughness: 0.38 });
+  const Lx = 14, Lz = 9, passo = 0.5;
+  const pan = new THREE.Mesh(new THREE.BoxGeometry(Lx, 0.03, Lz), lam); pan.position.set(0, 0, -Lz / 2); pan.receiveShadow = pan.castShadow = true; roof.add(pan);
+  for (let x = -Lx / 2; x <= Lx / 2 + 0.001; x += passo) {
+    const g = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.055, Lz), lam); g.position.set(x, 0.04, -Lz / 2); g.castShadow = g.receiveShadow = true; roof.add(g);
+    const r = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, Lz, 8), lam); r.rotation.x = Math.PI / 2; r.position.set(x, 0.07, -Lz / 2); roof.add(r);
+  }
+  // grondaia in rame e pluviale
+  const rame = new THREE.MeshStandardMaterial({ color: 0xb8673a, metalness: 0.95, roughness: 0.28 });
+  const gr = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, Lx + 0.4, 40, 1, true, 0, Math.PI), rame);
+  gr.rotation.z = Math.PI / 2; gr.rotation.x = Math.PI; gr.position.set(0, 3.98, 0.16); gr.castShadow = true; scene.add(gr);
+  const orlo = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, Lx + 0.4, 10), rame); orlo.rotation.z = Math.PI / 2; orlo.position.set(0, 3.98, 0.3); scene.add(orlo);
+  const pl = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 6, 24), rame); pl.position.set(5.6, 0.98, 0.18); pl.castShadow = true; scene.add(pl);
+  // muro intonacato
+  box(Lx + 2, 4.2, 0.4, new THREE.MeshStandardMaterial({ color: 0x3a3836, roughness: 0.95, map: noiseTex(125, 25, 256, 6) }), 0, 1.75, -0.35);
+  box(60, 0.1, 60, new THREE.MeshStandardMaterial({ color: 0x0e0e0f, roughness: 1 }), 0, -1.3, 0);
+  sun.position.set(-12, 9, 6); sun.target.position.set(0, 4, -3); sun.intensity = 3.4;
+  Object.assign(sun.shadow.camera, { left: -15, right: 15, top: 15, bottom: -15, near: 1, far: 60 });
+  camera.fov = 30; camera.updateProjectionMatrix();
+  camera.position.set(7.5, 8.2, 4.2); camera.lookAt(-0.5, 5.0, -3.2);
+}
+
+if (which === "fotovoltaico") {
+  scene.background = skyTex("#242420", "#33332e", "#4c4a3a");
+  scene.fog = new THREE.Fog(0x33332e, 40, 160);
+  const Lx = 60, Lz = 40;
+  box(400, 0.1, 400, new THREE.MeshStandardMaterial({ color: 0x101112, roughness: 1 }), 0, -8, 0);
+  box(Lx + 0.6, 8, Lz + 0.6, new THREE.MeshStandardMaterial({ color: 0x2a2c2e, roughness: 0.9 }), 0, -4.05, 0);
+  membrana(Lx, Lz, 2.05, 0x5e6366, 0.8);
+  parapetti(Lx, Lz, 0.7);
+  const cella = new THREE.MeshStandardMaterial({ color: 0x0a1424, metalness: 0.6, roughness: 0.18 });
+  const telaio = new THREE.MeshStandardMaterial({ color: 0xaab0b4, metalness: 0.9, roughness: 0.35 });
+  const zav = new THREE.MeshStandardMaterial({ color: 0x55585a, roughness: 0.95 });
+  const tilt = THREE.MathUtils.degToRad(12);
+  for (let z = -15; z <= 13; z += 3.2) {
+    for (let x = -26; x <= 24; x += 1.12) {
+      const g = new THREE.Group(); g.position.set(x, 0.45, z); g.rotation.x = -tilt; scene.add(g);
+      const pn = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.035, 1.9), cella); pn.castShadow = pn.receiveShadow = true; g.add(pn);
+      const fr = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.03, 1.92), telaio); fr.position.y = -0.02; g.add(fr);
+    }
+    box(51, 0.12, 0.25, zav, -1, 0.08, z - 0.9); box(51, 0.12, 0.25, zav, -1, 0.08, z + 0.9);
+  }
+  sun.position.set(-40, 9, -30); sun.target.position.set(0, 0, 0); sun.intensity = 3.0;
+  Object.assign(sun.shadow.camera, { left: -50, right: 50, top: 50, bottom: -50, near: 1, far: 250 });
+  if (params.get("cam") === "alto") { camera.fov = 30; camera.updateProjectionMatrix(); camera.position.set(-38, 34, 40); camera.lookAt(0, 0, -2); }
+  else { camera.fov = 32; camera.updateProjectionMatrix(); camera.position.set(30, 8, 22); camera.lookAt(0, 0, -6); }
+}
+
+renderer.render(scene, camera);
+window.__done = true;
+</script></body></html>

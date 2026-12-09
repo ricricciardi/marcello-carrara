@@ -1,0 +1,29 @@
+{
+  "_nota": "Testo di esempio: va riletto e corretto da Marcello. I valori TODO- sono segnaposto.",
+  "titolo": "Il mio lavoro",
+  "paragrafi": [
+    "Mi chiamo **Marcello Carrara** e lavoro sulle coperture da TODO-15 anni. Mi sono formato in un'impresa lombarda specializzata in impermeabilizzazioni industriali, dove ho seguito cantieri su capannoni, centri commerciali e coperture predisposte per il fotovoltaico.",
+    "Nel TODO-2024 ho aperto la mia impresa, **MC**, a Valpiana di Serina, in provincia di Bergamo. **Seguo personalmente ogni cantiere**, dal sopralluogo alla consegna: chi mi chiama parla sempre con me.",
+    "Lavoro con **guaine bituminose e manti sintetici in PVC e TPO**, realizzo isolamento, lattoneria e linee vita. TODO-Patentini e attestati: lavori in quota, DPI di terza categoria, installazione di linee vita, posa a fiamma."
+  ],
+  "fatti": [
+    {
+      "valore": "TODO-15",
+      "etichetta": "anni sulle coperture"
+    },
+    {
+      "valore": "TODO-120",
+      "etichetta": "cantieri seguiti"
+    },
+    {
+      "valore": "TODO-200.000 m²",
+      "etichetta": "di coperture impermeabilizzate"
+    },
+    {
+      "valore": "8 + 2",
+      "etichetta": "regioni del Nord Italia e cantoni svizzeri"
+    }
+  ],
+  "foto": "marcello-valpiana.jpg",
+  "fotoAlt": "Marcello Carrara al lavoro su un tetto a Valpiana di Serina, in Val Serina"
+}

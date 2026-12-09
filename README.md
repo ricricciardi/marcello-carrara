@@ -1,0 +1,91 @@
+# Sito Marcello Carrara – prototipo
+
+One page statica + una pagina per ogni lavoro, generate da file JSON. Nessuna dipendenza.
+
+```bash
+npm run build    # genera dist/
+npm run serve    # build + http://localhost:8080
+npm run demo     # come serve, ma con 14 lavori di prova (content/lavori-demo.json)
+```
+
+## Dove si modifica
+| File | Contenuto |
+|---|---|
+| `site.config.json` | nome, telefono, email, P.IVA, dominio, sede, zone servite |
+| `content/servizi.json` | servizi (diventano card, schema.org e llms.txt) |
+| `content/lavori.json` | lavori: ognuno genera `/lavori/<slug>/` |
+| `content/faq.json` | domande frequenti (anche come FAQPage schema) |
+| `content/testi.json` | tutti gli altri testi del sito (apertura, titoli e testi delle sezioni, etichette del modulo, menu, barra mobile, messaggio WhatsApp, titolo e descrizione per Google) e le immagini fisse (foto d'apertura, foto dei tre ambiti) |
+| `content/chi.json` | sezione "Il mio lavoro" (chi è Marcello): paragrafi, numeri chiave, foto (testo di esempio da validare) |
+| `assets/lavori/` | foto dei lavori |
+
+## Cosa genera per SEO / GEO
+- Dati strutturati schema.org: `RoofingContractor` (P.IVA, sede, zone servite, catalogo servizi), `FAQPage`, `ItemList` dei lavori, `BreadcrumbList` e `Service` geolocalizzato su ogni pagina lavoro.
+- `robots.txt` che autorizza esplicitamente i crawler AI (GPTBot, ClaudeBot, PerplexityBot, Google-Extended…).
+- `llms.txt`: riassunto testuale per gli assistenti AI.
+- `sitemap.xml`: contiene solo le pagine senza segnaposto.
+
+## Protezione dai segnaposto
+Ogni valore che inizia con `TODO-` viene segnalato dalla build (`npm run build` ne stampa l'elenco). A video non è evidenziato.
+Finché ne resta anche uno, la pagina è `noindex` e resta fuori dalla sitemap. I lavori con slug
+`esempio-…` non vengono mai indicizzati.
+
+## Assunzioni prese nel prototipo
+- Svizzera = **Canton Ticino e Grigioni**, sito solo in italiano.
+- Contatti senza modulo: telefono, WhatsApp, email.
+- Coordinate della sede approssimative (centro di Serina).
+- Risposte FAQ scritte in modo generico: da far validare a Marcello.
+- Nessuna certificazione citata: quelle del sito di riferimento appartengono a un'altra azienda.
+
+## Grafica
+- Palette: grey #4b4b44 (P 169-16 C), verde #93c7a1 come unico colore d'accento, bianco #ffffff come fondo e come testo sulle sezioni scure.
+- Due soli fondi che si alternano (chiaro e scuro), stessa testata in ogni sezione (titolo a sinistra, testo a destra), un bottone pieno e uno a contorno, raggio 4px.
+- Header in vetro sfocato: scuro sopra le sezioni scure, chiaro sopra quelle chiare. Il logo dell'header è inserito in linea (generato in build da `assets/logo-mc.svg`): tetto e lettere prendono il colore del testo, l'accento resta verde. Animazione "Posa" all'apertura e al passaggio del mouse (il tetto cade e rimbalza fino a posarsi, poi l'accento cresce dalla gronda con un rimbalzo); mentre si naviga, ogni 9-14 secondi rimbalza solo l'accento; ferma con "riduci movimento". Le altre proposte sono in `tools/animazioni-logo.html`.
+- Logo MC: lettere in Manrope 800, tetto dello stesso colore delle lettere che inizia e finisce sui bordi delle lettere, accento verde a destra (curva rovesciata, pieno verso la gronda) che finisce sul bordo della C. `assets/logo-mc.svg` (fondo chiaro), `assets/logo-mc-bianco.svg` (fondo scuro), `assets/favicon.svg`. Si rigenerano con `python3 tools/logo.py` (serve `pip install fonttools brotli`).
+- Immagini illustrative 3D in `assets/esempi/`, generate con `tools/render-esempi.html`. La foto d'apertura si cambia con `apertura.foto` in `content/testi.json` (finché è un segnaposto si usa `apertura.fotoProvvisoria`).
+- Carattere: Manrope variabile (licenza OFL), ospitato sul sito: titoli 800, testo 400.
+
+## Movimento
+Tutto si spegne con "riduci movimento" e senza JavaScript la pagina è completa e ferma.
+- Apertura: la foto si avvicina lentamente, titolo, testo, bottoni e riga dei fatti entrano uno dopo l'altro.
+- Comparsa allo scroll, una volta sola: testate delle sezioni, i tre ambiti, l'elenco servizi, le card dei lavori (a cascata), zone/domande e contatti.
+- Foto degli ambiti: parallasse interna (la foto scorre più lenta della cornice). Foto di Marcello in un cerchio: scorre dall'alto verso il basso con lo scroll.
+- Stratigrafia: parallasse a strati (vedi sopra).
+- Card dei lavori: leggero zoom della foto al passaggio del mouse.
+- Prima/dopo (home e pagine lavoro): ogni volta che entra nello schermo la linea va a sinistra, a destra e torna al centro; si ferma appena il visitatore lo tocca.
+- Logo nell'header: vedi Grafica.
+
+## Pagina
+Apertura, Servizi (3 ambiti con immagine, stratigrafia, elenco servizi), Lavori (con filtro), Dove lavoro e Domande frequenti, Contatti.
+
+## Modulo di contatto
+- Un solo passaggio: nome, telefono, dove si trova il tetto, messaggio facoltativo, foto facoltative, consenso privacy.
+- Le foto vengono ridotte nel browser a 1600 px prima dell'invio. Campo nascosto anti-spam.
+- Invio: POST multipart a `form.endpoint` in `site.config.json`. Finché l'endpoint non c'è, il modulo apre WhatsApp con il messaggio già compilato.
+- Accanto: telefono, WhatsApp, email e il riquadro "Sta entrando acqua adesso?".
+- Su mobile c'è una barra fissa in basso con Chiama, WhatsApp e Sopralluogo.
+- Pagina `/privacy/` in bozza, da completare.
+
+## Sezione lavori
+- Primo lavoro in evidenza (2 colonne), poi griglia da 3. Si vedono 6 lavori, gli altri con "Mostra altri N lavori": sono comunque tutti nell'HTML, quindi Google li legge.
+- Filtri per gruppo di lavorazione (Sul tetto, Bordi e sicurezza, Terrazzi box e interrati, Prima e dopo il cantiere) con il numero di lavori.
+
+## Pagine lavoro
+Scheda con luogo, anno, superficie, materiali, foto e confronto prima/dopo con cursore (`primaDopo` in `content/lavori.json`).
+
+## Anteprima online su Vercel
+- Indirizzo provvisorio: `https://marcello-carrara.vercel.app` (impostato in `site.config.json` → `dominio`; se Vercel assegna un nome diverso, va aggiornato lì).
+- `vercel.json`: build con `node build.mjs`, pubblica `dist/`, cache lunga per `assets/` (CSS e JS hanno la versione nell'URL).
+- **Finché è un'anteprima, ogni pagina risponde con `X-Robots-Tag: noindex, nofollow`**: Google non la indicizza anche se i segnaposto venissero tolti. Al lancio con il dominio vero va tolta quella intestazione da `vercel.json`.
+- Comandi (dalla cartella del progetto): `npx vercel` per la prima pubblicazione di prova, `npx vercel --prod` per aggiornare l'indirizzo principale.
+
+## Icona sulla schermata Home (iPhone e Android)
+- Da Safari: Condividi › Aggiungi alla schermata Home. L'icona si chiama come `site.config.json` → `nomeApp` ("MC Coperture") e il sito si apre a schermo intero, senza le barre del browser.
+- File: `manifest.webmanifest` (generato dal build), `assets/apple-touch-icon.png` (180 px), `assets/icona-192.png`, `assets/icona-512.png` (logo bianco su grigio).
+- Aperto come app non c'è il tasto indietro di Safari: nelle schede lavoro c'è "← Tutti i lavori".
+
+## QR code del contatto
+- Nella sezione contatti c'è un QR code che contiene la scheda contatto di Marcello (vCard): inquadrandolo con la fotocamera il telefono propone "Aggiungi ai contatti", anche senza internet. Toccandolo si apre a tutto schermo, per farlo inquadrare a un cliente.
+- Lo stesso contatto è scaricabile da `/marcello-carrara.vcf`.
+- QR e file si rigenerano a ogni build da `site.config.json` (telefono, email, dominio, indirizzo): quando arrivano i dati veri si aggiornano da soli.
+- Libreria: `tools/qrcode-generator.cjs` (qrcode-generator 1.4.4 di Kazuhiko Arase, licenza MIT), inclusa nel progetto: nessuna dipendenza da installare.

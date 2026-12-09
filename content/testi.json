@@ -1,0 +1,116 @@
+{
+  "_nota": "Tutti i testi del sito che non sono lavori, servizi, domande frequenti o la sezione \"Il mio lavoro\" (quelli hanno i loro file). Si modificano dal pannello.",
+  "seo": {
+    "titolo": "Impermeabilizzazione capannoni e coperture | Marcello Carrara",
+    "descrizione": "Coperture per capannoni e aziende: guaine, PVC e TPO, isolamento, linee vita. Rifacimenti in Nord Italia e Svizzera. Sopralluogo gratuito."
+  },
+  "header": {
+    "sottotitolo": "Coperture e impermeabilizzazioni",
+    "pulsante": "Sopralluogo gratuito",
+    "menu": {
+      "servizi": "Servizi",
+      "lavori": "Lavori",
+      "chi": "Il mio lavoro",
+      "zone": "Zone",
+      "contatti": "Contatti"
+    }
+  },
+  "apertura": {
+    "titoloEvidenza": "Impermeabilizzazione",
+    "titoloResto": "di capannoni e coperture industriali",
+    "testo": "Sono Marcello Carrara. Rifaccio e impermeabilizzo le coperture di capannoni, stabilimenti e centri commerciali, e seguo anche tetti e terrazzi di privati.",
+    "pulsantePrincipale": "Chiedi un sopralluogo gratuito",
+    "pulsanteSecondario": "Guarda i lavori",
+    "punti": [
+      {
+        "testo": "Nord Italia e Svizzera",
+        "evidenza": true
+      },
+      {
+        "testo": "Base a Valpiana di Serina (BG)"
+      },
+      {
+        "testo": "Sopralluogo gratuito e senza impegno"
+      }
+    ],
+    "foto": "TODO-hero.jpg",
+    "fotoProvvisoria": "esempi/hero-geometria.jpg"
+  },
+  "servizi": {
+    "titolo": "Coperture che tengono, strato per strato",
+    "testo": "Dalla ricerca della perdita al rifacimento completo: guaine bituminose, manti in PVC e TPO, isolamento, lattoneria e sicurezza in copertura.",
+    "ambiti": [
+      {
+        "titolo": "Capannoni e stabilimenti",
+        "testo": "Rifacimento di grandi coperture piane con guaine bituminose o manti in PVC e TPO, lucernari compresi.",
+        "foto": "esempi/capannone-dall-alto.jpg",
+        "alt": "Copertura piana di un capannone con manto sintetico, lucernari e linea vita"
+      },
+      {
+        "titolo": "Coperture per il fotovoltaico",
+        "testo": "Copertura rifatta prima della posa dei pannelli, con fissaggi e passaggi impermeabilizzati.",
+        "foto": "esempi/copertura-fotovoltaico.jpg",
+        "alt": "Copertura industriale con file di pannelli fotovoltaici su zavorre"
+      },
+      {
+        "titolo": "Dettagli, lattoneria e sicurezza",
+        "testo": "Risvolti, giunti, scossaline, grondaie e linee vita: i punti dove nascono la maggior parte delle infiltrazioni.",
+        "foto": "esempi/capannone-lucernari.jpg",
+        "alt": "Teli saldati e lucernari su una grande copertura piana"
+      }
+    ],
+    "notaImmagini": "Immagini illustrative.",
+    "stratiTitolo": "Ogni strato ha un compito",
+    "stratiTesto": "Barriera al vapore, isolante, guaina di base e manto finale: se uno strato è sbagliato, prima o poi entra acqua o si forma condensa. Tocca uno strato per vedere il servizio collegato.",
+    "strati": [
+      "Manto impermeabile",
+      "Guaina di base",
+      "Isolante termico",
+      "Barriera al vapore",
+      "Massetto di pendenza",
+      "Soletta"
+    ]
+  },
+  "lavori": {
+    "titolo": "Lavori realizzati",
+    "primaDopoTesto": "Trascina la linea per confrontare la copertura prima e dopo l'intervento.",
+    "primaDopoLink": "Vedi il lavoro",
+    "mostraAltri": "Mostra altri lavori",
+    "nessuno": "Nessun lavoro con questa lavorazione, per ora."
+  },
+  "zone": {
+    "titolo": "Dove lavoro",
+    "inSvizzera": "In Svizzera:",
+    "base": "La base è a Valpiana di Serina, in Val Serina.",
+    "province": "Province dove lavoro più spesso:"
+  },
+  "faq": {
+    "titolo": "Domande frequenti"
+  },
+  "contatti": {
+    "titolo": "Chiedi un sopralluogo gratuito",
+    "testo": "Bastano nome, telefono e dove si trova il tetto. Marcello ti richiama per fissare il sopralluogo.",
+    "campoNome": "Nome",
+    "campoTelefono": "Telefono",
+    "campoDove": "Dove si trova il tetto",
+    "campoDoveEsempio": "Comune, es. Dalmine (BG) o Lugano",
+    "campoMessaggio": "Cosa ti serve",
+    "campoMessaggioEsempio": "Es. capannone di 2.000 m², infiltrazioni vicino ai lucernari",
+    "invia": "Invia la richiesta",
+    "chiamare": "Preferisci chiamare?",
+    "whatsapp": "Scrivimi su WhatsApp",
+    "qrTitolo": "Salva il mio contatto",
+    "qrTesto": "Inquadra il codice con la fotocamera del telefono",
+    "qrLink": "aggiungilo ai contatti",
+    "qrGrandeTesto": "Inquadra con la fotocamera per salvare il contatto"
+  },
+  "barraMobile": {
+    "whatsapp": "WhatsApp",
+    "preventivo": "Richiedi preventivo"
+  },
+  "schedaLavoro": {
+    "torna": "← Tutti i lavori",
+    "pulsante": "Chiedi un sopralluogo gratuito"
+  },
+  "messaggioWhatsapp": "Buongiorno Marcello, ti contatto dal tuo sito web. "
+}

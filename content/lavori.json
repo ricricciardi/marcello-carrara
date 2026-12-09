@@ -1,0 +1,285 @@
+[
+  {
+    "slug": "esempio-rifacimento-copertura-stabilimento-con-m-0",
+    "titolo": "Rifacimento copertura stabilimento con manto in TPO",
+    "comune": "Dalmine",
+    "provincia": "BG",
+    "regione": "Lombardia",
+    "paese": "IT",
+    "anno": "2025",
+    "tipologia": "Copertura industriale",
+    "servizi": [
+      "impermeabilizzazioni",
+      "coibentazione"
+    ],
+    "materiali": [
+      "Manto sintetico in TPO",
+      "Pannelli isolanti in PIR"
+    ],
+    "superficieMq": "4200",
+    "durataGiorni": "",
+    "descrizione": "TODO-Lavoro di esempio: sostituire con un lavoro reale (stato iniziale, intervento, materiali, risultato).",
+    "foto": [
+      {
+        "file": "../esempi/tetto-dopo-900.jpg",
+        "alt": "Rifacimento copertura stabilimento con manto in TPO"
+      }
+    ],
+    "primaDopo": {
+      "prima": "../esempi/tetto-prima.jpg",
+      "dopo": "../esempi/tetto-dopo.jpg",
+      "alt": "La stessa copertura prima e dopo il rifacimento"
+    },
+    "visibile": true
+  },
+  {
+    "slug": "esempio-copertura-preparata-per-impianto-fotovol-1",
+    "titolo": "Copertura preparata per impianto fotovoltaico",
+    "comune": "Brescia",
+    "provincia": "BS",
+    "regione": "Lombardia",
+    "paese": "IT",
+    "anno": "2025",
+    "tipologia": "Copertura industriale",
+    "servizi": [
+      "fotovoltaico",
+      "impermeabilizzazioni"
+    ],
+    "materiali": [
+      "Guaina bituminosa ardesiata"
+    ],
+    "superficieMq": "3100",
+    "durataGiorni": "",
+    "descrizione": "TODO-Lavoro di esempio: sostituire con un lavoro reale (stato iniziale, intervento, materiali, risultato).",
+    "foto": [
+      {
+        "file": "../esempi/copertura-fotovoltaico-900.jpg",
+        "alt": "Copertura preparata per impianto fotovoltaico"
+      }
+    ],
+    "visibile": true
+  },
+  {
+    "slug": "esempio-impermeabilizzazione-centro-logistico-2",
+    "titolo": "Impermeabilizzazione centro logistico",
+    "comune": "Castel San Giovanni",
+    "provincia": "PC",
+    "regione": "Emilia-Romagna",
+    "paese": "IT",
+    "anno": "2024",
+    "tipologia": "Logistica",
+    "servizi": [
+      "impermeabilizzazioni",
+      "linee-vita"
+    ],
+    "materiali": [
+      "Manto sintetico in PVC",
+      "Linea vita"
+    ],
+    "superficieMq": "9800",
+    "durataGiorni": "",
+    "descrizione": "TODO-Lavoro di esempio: sostituire con un lavoro reale (stato iniziale, intervento, materiali, risultato).",
+    "foto": [
+      {
+        "file": "../esempi/capannone-di-lato-900.jpg",
+        "alt": "Impermeabilizzazione centro logistico"
+      }
+    ],
+    "visibile": true
+  },
+  {
+    "slug": "esempio-ricerca-perdite-e-ripristino-lucernari-3",
+    "titolo": "Ricerca perdite e ripristino lucernari",
+    "comune": "Seriate",
+    "provincia": "BG",
+    "regione": "Lombardia",
+    "paese": "IT",
+    "anno": "2025",
+    "tipologia": "Copertura industriale",
+    "servizi": [
+      "ricerca-perdite",
+      "manutenzione"
+    ],
+    "materiali": [
+      "Membrana bituminosa"
+    ],
+    "superficieMq": "1500",
+    "durataGiorni": "",
+    "descrizione": "TODO-Lavoro di esempio: sostituire con un lavoro reale (stato iniziale, intervento, materiali, risultato).",
+    "foto": [
+      {
+        "file": "../esempi/capannone-lucernari-900.jpg",
+        "alt": "Ricerca perdite e ripristino lucernari"
+      }
+    ],
+    "primaDopo": {
+      "prima": "../esempi/tetto-prima.jpg",
+      "dopo": "../esempi/tetto-dopo.jpg",
+      "alt": "La stessa copertura prima e dopo il rifacimento"
+    },
+    "visibile": true
+  },
+  {
+    "slug": "esempio-rifacimento-copertura-magazzino-4",
+    "titolo": "Rifacimento copertura magazzino",
+    "comune": "Lugano",
+    "provincia": "TI",
+    "regione": "Canton Ticino",
+    "paese": "CH",
+    "anno": "2024",
+    "tipologia": "Copertura industriale",
+    "servizi": [
+      "impermeabilizzazioni",
+      "lattoneria"
+    ],
+    "materiali": [
+      "Manto sintetico in PVC",
+      "Scossaline in alluminio"
+    ],
+    "superficieMq": "2600",
+    "durataGiorni": "",
+    "descrizione": "TODO-Lavoro di esempio: sostituire con un lavoro reale (stato iniziale, intervento, materiali, risultato).",
+    "foto": [
+      {
+        "file": "../esempi/capannone-dall-alto-900.jpg",
+        "alt": "Rifacimento copertura magazzino"
+      }
+    ],
+    "visibile": true
+  },
+  {
+    "slug": "esempio-isolamento-e-nuovo-manto-su-capannone-5",
+    "titolo": "Isolamento e nuovo manto su capannone",
+    "comune": "Verona",
+    "provincia": "VR",
+    "regione": "Veneto",
+    "paese": "IT",
+    "anno": "2024",
+    "tipologia": "Copertura industriale",
+    "servizi": [
+      "coibentazione",
+      "impermeabilizzazioni"
+    ],
+    "materiali": [
+      "Pannelli in lana di roccia",
+      "Manto in TPO"
+    ],
+    "superficieMq": "3800",
+    "durataGiorni": "",
+    "descrizione": "TODO-Lavoro di esempio: sostituire con un lavoro reale (stato iniziale, intervento, materiali, risultato).",
+    "foto": [
+      {
+        "file": "../esempi/hero-tetto-piano-900.jpg",
+        "alt": "Isolamento e nuovo manto su capannone"
+      }
+    ],
+    "visibile": true
+  },
+  {
+    "slug": "esempio-linea-vita-e-parapetti-su-copertura-pian-6",
+    "titolo": "Linea vita e parapetti su copertura piana",
+    "comune": "Lecco",
+    "provincia": "LC",
+    "regione": "Lombardia",
+    "paese": "IT",
+    "anno": "2025",
+    "tipologia": "Copertura industriale",
+    "servizi": [
+      "linee-vita"
+    ],
+    "materiali": [
+      "Linea vita certificata",
+      "Parapetti"
+    ],
+    "superficieMq": "2100",
+    "durataGiorni": "",
+    "descrizione": "TODO-Lavoro di esempio: sostituire con un lavoro reale (stato iniziale, intervento, materiali, risultato).",
+    "foto": [
+      {
+        "file": "../esempi/capannone-di-lato-900.jpg",
+        "alt": "Linea vita e parapetti su copertura piana"
+      }
+    ],
+    "visibile": true
+  },
+  {
+    "slug": "esempio-copertura-centro-commerciale-8",
+    "titolo": "Copertura centro commerciale",
+    "comune": "Novara",
+    "provincia": "NO",
+    "regione": "Piemonte",
+    "paese": "IT",
+    "anno": "2023",
+    "tipologia": "Centro commerciale",
+    "servizi": [
+      "impermeabilizzazioni",
+      "giunti-carotaggi"
+    ],
+    "materiali": [
+      "Manto sintetico in PVC"
+    ],
+    "superficieMq": "7200",
+    "durataGiorni": "",
+    "descrizione": "TODO-Lavoro di esempio: sostituire con un lavoro reale (stato iniziale, intervento, materiali, risultato).",
+    "foto": [
+      {
+        "file": "../esempi/hero-tetto-piano-900.jpg",
+        "alt": "Copertura centro commerciale"
+      }
+    ],
+    "visibile": true
+  },
+  {
+    "slug": "esempio-copertura-per-fotovoltaico-su-stabilimen-10",
+    "titolo": "Copertura per fotovoltaico su stabilimento alimentare",
+    "comune": "Cremona",
+    "provincia": "CR",
+    "regione": "Lombardia",
+    "paese": "IT",
+    "anno": "2024",
+    "tipologia": "Copertura industriale",
+    "servizi": [
+      "fotovoltaico",
+      "impermeabilizzazioni"
+    ],
+    "materiali": [
+      "Manto in TPO"
+    ],
+    "superficieMq": "5400",
+    "durataGiorni": "",
+    "descrizione": "TODO-Lavoro di esempio: sostituire con un lavoro reale (stato iniziale, intervento, materiali, risultato).",
+    "foto": [
+      {
+        "file": "../esempi/fotovoltaico-dall-alto-900.jpg",
+        "alt": "Copertura per fotovoltaico su stabilimento alimentare"
+      }
+    ],
+    "visibile": true
+  },
+  {
+    "slug": "esempio-manutenzione-programmata-coperture-11",
+    "titolo": "Manutenzione programmata coperture",
+    "comune": "Monza",
+    "provincia": "MB",
+    "regione": "Lombardia",
+    "paese": "IT",
+    "anno": "2025",
+    "tipologia": "Copertura industriale",
+    "servizi": [
+      "manutenzione"
+    ],
+    "materiali": [
+      "Ispezione e ripristini"
+    ],
+    "superficieMq": "6000",
+    "durataGiorni": "",
+    "descrizione": "TODO-Lavoro di esempio: sostituire con un lavoro reale (stato iniziale, intervento, materiali, risultato).",
+    "foto": [
+      {
+        "file": "../esempi/capannone-lucernari-900.jpg",
+        "alt": "Manutenzione programmata coperture"
+      }
+    ],
+    "visibile": true
+  }
+]

@@ -1,0 +1,63 @@
+{
+  "_nota": "Tutti i valori che iniziano con TODO vanno sostituiti con dati reali. La build segnala quelli rimasti.",
+  "dominio": "https://marcello-carrara.vercel.app",
+  "nome": "Marcello Carrara",
+  "nomeAttivita": "Marcello Carrara – Coperture e Impermeabilizzazioni",
+  "marchio": "MC",
+  "nomeApp": "MC Coperture",
+  "slogan": "Impermeabilizzazione e rifacimento di coperture industriali e capannoni in Nord Italia e Svizzera",
+  "telefono": "+39 346 972 7571",
+  "whatsapp": "393469727571",
+  "email": "TODO-info@dominio.it",
+  "partitaIva": "TODO-00000000000",
+  "sede": {
+    "frazione": "Valpiana",
+    "via": "TODO-via e numero civico (per Google Business Profile e dati strutturati)",
+    "comune": "Serina",
+    "provincia": "BG",
+    "cap": "24017",
+    "regione": "Lombardia",
+    "paese": "IT",
+    "lat": 45.8622,
+    "lng": 9.7397
+  },
+  "anniEsperienza": "TODO-15",
+  "zone": {
+    "italia": [
+      "Lombardia",
+      "Piemonte",
+      "Valle d'Aosta",
+      "Liguria",
+      "Veneto",
+      "Trentino-Alto Adige",
+      "Friuli-Venezia Giulia",
+      "Emilia-Romagna"
+    ],
+    "svizzera": [
+      "Canton Ticino",
+      "Grigioni"
+    ]
+  },
+  "province": [
+    "Bergamo",
+    "Brescia",
+    "Milano",
+    "Monza e Brianza",
+    "Lecco",
+    "Como",
+    "Sondrio",
+    "Varese",
+    "Cremona",
+    "Lodi",
+    "Pavia",
+    "Mantova",
+    "Verona",
+    "Trento",
+    "Torino",
+    "Novara"
+  ],
+  "social": [],
+  "form": {
+    "endpoint": "TODO-https://endpoint-del-modulo"
+  }
+}
