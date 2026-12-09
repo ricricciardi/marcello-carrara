@@ -262,7 +262,7 @@ function paginaLavoro(l) {
     ${voce("Anno", v(l.anno, w))}
     ${voce("Tipo di copertura", esc(l.tipologia))}
     ${voce("Superficie", `${isTodo(l.superficieMq) ? v(l.superficieMq, w) : migliaiaN(clean(l.superficieMq))} m²`)}
-    ${voce("Durata del cantiere", `${v(l.durataGiorni, w)} giorni`)}
+    ${clean(l.durataGiorni) ? voce("Durata del cantiere", `${v(l.durataGiorni, w)} giorni`) : ""}
     ${voce("Materiali", l.materiali.map(esc).join(", "))}
   </dl>
   <p class="testo">${v(l.descrizione, w)}</p>
@@ -457,21 +457,37 @@ ${foot()}`;
 const robots = () => `# Motori di ricerca e assistenti AI sono benvenuti
 User-agent: *
 Allow: /
+Disallow: /admin/
+Disallow: /api/
 
 User-agent: GPTBot
 Allow: /
+Disallow: /admin/
+Disallow: /api/
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /admin/
+Disallow: /api/
 User-agent: ChatGPT-User
 Allow: /
+Disallow: /admin/
+Disallow: /api/
 User-agent: ClaudeBot
 Allow: /
+Disallow: /admin/
+Disallow: /api/
 User-agent: Claude-SearchBot
 Allow: /
+Disallow: /admin/
+Disallow: /api/
 User-agent: PerplexityBot
 Allow: /
+Disallow: /admin/
+Disallow: /api/
 User-agent: Google-Extended
 Allow: /
+Disallow: /admin/
+Disallow: /api/
 
 Sitemap: ${url("/sitemap.xml")}
 `;
@@ -515,6 +531,7 @@ const copyDir = (src, dst) => {
   }
 };
 copyDir(path.join(ROOT, "assets"), path.join(DIST, "assets"));
+copyDir(path.join(ROOT, "admin"), path.join(DIST, "admin")); // pannello di Marcello (le sue API sono in worker/index.js)
 
 fs.writeFileSync(path.join(DIST, "index.html"), home());
 fs.mkdirSync(path.join(DIST, "privacy"), { recursive: true });
@@ -536,6 +553,10 @@ fs.writeFileSync(path.join(DIST, "_headers"), `/*
 
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+/admin/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-cache
 `);
 fs.writeFileSync(path.join(DIST, "marcello-carrara.vcf"), vcard());
 // installazione sulla schermata Home (iPhone e Android): si apre a schermo intero, come un'app

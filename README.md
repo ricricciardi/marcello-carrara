@@ -91,3 +91,14 @@ Scheda con luogo, anno, superficie, materiali, foto e confronto prima/dopo con c
 - Lo stesso contatto è scaricabile da `/marcello-carrara.vcf`.
 - QR e file si rigenerano a ogni build da `site.config.json` (telefono, email, dominio, indirizzo): quando arrivano i dati veri si aggiornano da soli.
 - Libreria: `tools/qrcode-generator.cjs` (qrcode-generator 1.4.4 di Kazuhiko Arase, licenza MIT), inclusa nel progetto: nessuna dipendenza da installare.
+
+## Pannello di Marcello (`/admin/`)
+- Indirizzo: `/admin/` sul sito. Accesso con password, l'accesso resta valido 30 giorni sul dispositivo. Massimo 5 tentativi al minuto.
+- Cosa si modifica: lavori (aggiungi, modifica, spegni/accendi, ordina, elimina; fino a 6 foto, prima/dopo facoltativo) e tutti i testi e le foto del sito, divisi per sezione.
+- Le modifiche restano sul telefono (bozza) finché non si preme **Pubblica**: allora partono tutte insieme in un solo commit su GitHub e Cloudflare ripubblica il sito in circa un minuto. Senza rete la bozza non si perde.
+- Le foto si rimpiccioliscono nel telefono prima di partire (JPEG 82%, lato lungo 1200–2000 px secondo l'uso).
+- Se il sito è stato aggiornato da un'altra parte (per esempio un `git push` dal computer) mentre Marcello lavorava, il pannello non sovrascrive niente: avvisa e chiede se tenere o scartare le sue modifiche.
+- Prima di pubblicare controlla che ogni lavoro visibile abbia titolo, comune, provincia, anno e almeno una foto.
+- File: `admin/` (interfaccia, copiata in `dist/admin/` dal build), `worker/index.js` (API su `/api/*`), `wrangler.jsonc`.
+- Segreti da impostare su Cloudflare (Settings › Variables and Secrets, tipo "Secret"): `PASSWORD_PANNELLO`, `CHIAVE_SESSIONE` (stringa casuale lunga), `GITHUB_TOKEN` (token GitHub "fine-grained" limitato al repository, permesso Contents: Read and write).
+- Prova in locale: `npx wrangler dev` con un file `.dev.vars` (non va nel repository) che contiene gli stessi tre valori.
