@@ -262,10 +262,12 @@ body.trascinando,body.trascinando *{cursor:grabbing!important;user-select:none;-
 .brochure-anteprima iframe{display:block;width:100%;border:1px solid var(--linea);border-radius:var(--r);background:#ecece7}
 .brochure-anteprima{display:none}
 @media (min-width:1000px){
-  .logo-kit{max-width:1320px}
-  .brochure-divisa{display:grid;grid-template-columns:minmax(360px,1fr) minmax(420px,1.25fr);gap:24px;align-items:start}
-  .brochure-anteprima{display:block;position:sticky;top:calc(var(--sopra-anteprima,130px) + 14px)}
-  .brochure-anteprima iframe{height:calc(100vh - var(--sopra-anteprima,130px) - 120px);min-height:520px}
+  /* la brochure prende tutta la larghezza dello schermo; il resto della pagina (logo) resta a 1320 px */
+  .logo-kit{max-width:none;padding-left:24px;padding-right:24px}
+  .logo-kit>*:not(.brochure){max-width:1320px;margin-left:auto;margin-right:auto}
+  .brochure-divisa{display:grid;grid-template-columns:minmax(340px,400px) 1fr;gap:28px;align-items:start}
+  .brochure-anteprima{display:block;position:sticky;top:calc(var(--sopra-anteprima,130px) + 12px)}
+  .brochure-anteprima iframe{height:calc(100vh - var(--sopra-anteprima,130px) - 64px);min-height:560px}
   .apri-brochure{display:none}
 }
 .titolo-materiali{font-size:20px;margin:26px 0 6px}
