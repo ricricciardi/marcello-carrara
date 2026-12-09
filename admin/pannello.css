@@ -167,3 +167,25 @@ body.senza-anteprima .anteprima iframe{display:none}
 .formato button.attivo{background:var(--grey);color:#fff}
 .anteprima-barra>span:last-child{display:inline-flex;align-items:center;gap:6px}
 .formato{margin-right:8px}
+
+/* elenco dei punti da completare prima di pubblicare: ognuno porta al punto da sistemare */
+.da-sistemare{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.da-sistemare a{display:block;color:var(--testo);font-weight:600;text-decoration:none;background:#fff;border:1px solid #efcdc5;border-radius:8px;padding:9px 12px}
+.da-sistemare a:hover{border-color:var(--rosso)}
+.da-completare-evidenza{box-shadow:0 0 0 3px #ffc400;border-radius:12px;transition:box-shadow .3s}
+
+/* riepilogo delle modifiche e storico */
+.finestra.larga{width:min(94vw,640px)}
+.finestra.larga form{max-height:86vh;overflow:auto}
+.riepilogo h3{font-size:15px;margin:14px 0 6px;color:var(--testo)}
+.riepilogo h3:first-child{margin-top:0}
+.riepilogo ul{margin:0 0 6px;padding-left:20px;color:var(--testo-2);font-size:15px;line-height:1.45}
+.riepilogo li{margin:3px 0}
+.riepilogo-nota{margin-top:14px!important;font-size:14px!important}
+.storico-voce{background:#fff;border:1px solid var(--linea);border-radius:var(--r);padding:14px 16px;margin:0 0 10px}
+.storico-voce.tecnica{opacity:.7}
+.storico-voce small{color:var(--testo-2);font-size:13px}
+.storico-testa{display:flex;justify-content:space-between;gap:12px;align-items:baseline;cursor:pointer;list-style:none}
+.storico-testa::-webkit-details-marker{display:none}
+.storico-testa span{color:var(--testo-2);font-size:13px;white-space:nowrap}
+details.storico-voce[open] .storico-testa{margin-bottom:10px}

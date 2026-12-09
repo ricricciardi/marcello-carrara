@@ -48,6 +48,7 @@ async function api(req, env, url) {
   if (!(await sessioneValida(req, env))) return json({ errore: "Accesso scaduto: entra di nuovo." }, 401);
   if (p === "/api/contenuti" && req.method === "GET") return contenuti(env);
   if (p === "/api/pubblica" && req.method === "POST") return pubblica(req, env);
+  if (p === "/api/storico" && req.method === "GET") return storico(env);
   return json({ errore: "Indirizzo sconosciuto." }, 404);
 }
 
@@ -180,7 +181,12 @@ async function pubblica(req, env) {
     catch (e) { if (e.stato !== 404) throw e; }
   }
   const nuovoTree = await g("POST", "/git/trees", { base_tree: commit.tree.sha, tree });
-  const messaggio = (typeof corpo.messaggio === "string" && corpo.messaggio.trim()) ? corpo.messaggio.trim().slice(0, 200) : "Aggiornamento dal pannello";
+  // messaggio del salvataggio: prima riga breve, poi il riepilogo delle modifiche (diventa lo storico)
+  let messaggio = "Pannello: aggiornamento";
+  if (typeof corpo.messaggio === "string" && corpo.messaggio.trim()) {
+    const [titolo, ...resto] = corpo.messaggio.trim().split("\n");
+    messaggio = ("Pannello: " + titolo.replace(/^Pannello:\s*/, "")).slice(0, 200) + (resto.length ? "\n\n" + resto.join("\n").trim().slice(0, 6000) : "");
+  }
   const nuovo = await g("POST", "/git/commits", { message: messaggio, tree: nuovoTree.sha, parents: [head] });
   try {
     await g("PATCH", `/git/refs/heads/${ramo(env)}`, { sha: nuovo.sha, force: false });
@@ -189,6 +195,20 @@ async function pubblica(req, env) {
     throw e;
   }
   return json({ ok: true, base: nuovo.sha });
+}
+
+// ---------- storico: le ultime pubblicazioni, lette dai salvataggi su GitHub ----------
+async function storico(env) {
+  const g = gh(env);
+  const lista = await g("GET", `/commits?sha=${ramo(env)}&per_page=40`);
+  return json({
+    voci: lista.map((c) => ({
+      sha: c.sha,
+      data: c.commit.author && c.commit.author.date,
+      messaggio: c.commit.message,
+      pannello: /^Pannello:/.test(c.commit.message) || /^Aggiornamento dal pannello/.test(c.commit.message),
+    })),
+  });
 }
 
 // ---------- utilità ----------

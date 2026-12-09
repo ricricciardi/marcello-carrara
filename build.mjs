@@ -254,6 +254,10 @@ function paginaLavoro(l) {
   ];
   const w = `lavoro ${l.slug}`;
   const voce = (k, val) => `<div><dt>${k}</dt><dd>${val}</dd></div>`;
+  // senza prima/dopo, la prima foto prende il suo posto in grande e la galleria mostra le altre
+  const conPD = !!(l.primaDopo && l.primaDopo.prima && l.primaDopo.dopo);
+  const fotoGrande = !conPD && (l.foto || []).length ? l.foto[0] : null;
+  const galleria = (l.foto || []).slice(fotoGrande ? 1 : 0);
   // un dato vuoto non lascia righe vuote: la voce (o il blocco) non compare
   const c = (x) => String(clean(x) ?? "").trim() !== "";
   return `${head({ title, desc, canonical, noindex: isEsempio(l) || hasTodo(l), extra: ld(graph) })}
@@ -270,9 +274,9 @@ function paginaLavoro(l) {
     ${(l.materiali || []).length ? voce("Materiali", l.materiali.map(esc).join(", ")) : ""}
   </dl>
   ${c(l.descrizione) ? `<p class="testo">${v(l.descrizione, w)}</p>` : ""}
-  ${l.primaDopo && l.primaDopo.prima && l.primaDopo.dopo ? primaDopo(l.primaDopo) : ""}
+  ${conPD ? primaDopo(l.primaDopo) : fotoGrande ? `<figure class="foto-grande"><img src="/assets/lavori/${esc(fotoGrande.file)}" alt="${esc(clean(fotoGrande.alt))}" width="1600" height="1067"><figcaption>${v(fotoGrande.alt, w)}</figcaption></figure>` : ""}
   ${(l.servizi || []).length ? `<p>Lavorazioni: ${l.servizi.map((s) => `<a href="/#${s}">${esc(servizioNome(s))}</a>`).join(", ")}</p>` : ""}
-  ${(l.foto || []).length ? `<div class="gallery">${l.foto.map((f) => `<figure><img src="/assets/lavori/${esc(f.file)}" alt="${esc(clean(f.alt))}" loading="lazy" width="800" height="600"><figcaption>${v(f.alt, w)}</figcaption></figure>`).join("")}</div>` : ""}
+  ${galleria.length ? `<div class="gallery">${galleria.map((f) => `<figure><img src="/assets/lavori/${esc(f.file)}" alt="${esc(clean(f.alt))}" loading="lazy" width="800" height="600"><figcaption>${v(f.alt, w)}</figcaption></figure>`).join("")}</div>` : ""}
   <a class="btn" href="/#contatti">${esc(T.schedaLavoro.pulsante)}</a>
 </main>
 ${foot()}`;

@@ -31,7 +31,7 @@
   function finestra(o) {
     return new Promise(function (ok) {
       var d = document.createElement("dialog");
-      d.className = "finestra";
+      d.className = "finestra" + (o.largo ? " larga" : "");
       d.innerHTML = '<form method="dialog">' +
         (o.titolo ? '<h2>' + esc(o.titolo) + '</h2>' : "") +
         (o.testo ? '<p>' + o.testo + '</p>' : "") +
@@ -246,12 +246,13 @@
     if (h[0] === "lavoro" && h[1]) return schermataLavoro(decodeURIComponent(h[1]));
     if (h[0] === "testi" && h[1]) return schermataSezione(h[1]);
     if (h[0] === "testi") return schermataTesti();
+    if (h[0] === "storico") return schermataStorico();
     return schermataLavori();
   }
   function barra(titolo, indietro) {
     return '<header class="barra">' + (indietro ? '<a class="indietro" href="' + indietro + '" aria-label="Indietro">←</a>' : "") +
       LOGO +
-      '<h1>' + esc(titolo) + '</h1><a href="/" target="_blank" rel="noopener">Vedi il sito</a>' +
+      '<h1>' + esc(titolo) + '</h1>' + (indietro ? "" : '<a href="#storico">Storico</a>') + '<a href="/" target="_blank" rel="noopener">Vedi il sito</a>' +
       (indietro ? "" : '<button class="link" id="esci">Esci</button>') + '</header>';
   }
   function schede(attiva) {
@@ -295,42 +296,160 @@
     var p = $("#pubblica"); if (p) p.onclick = pubblica;
     var r = $("#ricarica"); if (r) r.onclick = function () { avvisoPubblica = null; caricaContenuti(); };
   }
+  // ---------------------------------------------------------------- riepilogo delle modifiche
+  // confronta la bozza con quello che è online e lo racconta a parole, sezione per sezione
+  function breve(v) {
+    if (v == null || v === "") return "vuoto";
+    if (Array.isArray(v)) return v.length ? v.map(function (x) { return typeof x === "object" ? (x.nome || x.d || x.testo || x.valore || "…") : x; }).join(", ") : "vuoto";
+    if (typeof v === "boolean") return v ? "sì" : "no";
+    var s = String(senzaTodo(v)).replace(/\s+/g, " ").trim();
+    return s.length > 70 ? s.slice(0, 67) + "…" : (s || "vuoto");
+  }
+  var NOMI_CAMPI_LAVORO = { titolo: "titolo", comune: "comune", provincia: "provincia", paese: "paese", anno: "anno", tipologia: "tipo di copertura", superficieMq: "superficie", durataGiorni: "durata", descrizione: "descrizione", materiali: "materiali" };
+  function riepilogo() {
+    var gruppi = []; // { titolo, righe: [] }
+    var aggiungi = function (titolo, riga) {
+      var g = gruppi.filter(function (x) { return x.titolo === titolo; })[0];
+      if (!g) { g = { titolo: titolo, righe: [] }; gruppi.push(g); }
+      g.righe.push(riga);
+    };
+    var prima = {}; Object.keys(F).forEach(function (k) { prima[F[k]] = JSON.parse(S.orig[F[k]]); });
+    var nomeServizio = function (id) { var s = S.dati[F.servizi].concat(prima[F.servizi]).filter(function (x) { return x.id === id; })[0]; return s ? s.nome : id; };
+
+    // lavori
+    var L0 = prima[F.lavori], L1 = S.dati[F.lavori];
+    var perSlug = function (L) { var m = {}; L.forEach(function (l) { m[l.slug] = l; }); return m; };
+    var m0 = perSlug(L0), m1 = perSlug(L1);
+    L1.forEach(function (l) {
+      var nome = "\u201c" + (senzaTodo(l.titolo) || "Lavoro senza titolo") + "\u201d";
+      var o = m0[l.slug];
+      if (!o) { aggiungi("Lavori", "Aggiunto " + nome + ((l.foto || []).length ? " con " + l.foto.length + (l.foto.length === 1 ? " foto" : " foto") : "") + (l.visibile === false ? " (spento)" : "")); return; }
+      var r = [];
+      if ((o.visibile !== false) !== (l.visibile !== false)) r.push(l.visibile === false ? "spento: non si vede più sul sito" : "riacceso: torna visibile sul sito");
+      Object.keys(NOMI_CAMPI_LAVORO).forEach(function (k) {
+        if (JSON.stringify(o[k]) !== JSON.stringify(l[k])) r.push(NOMI_CAMPI_LAVORO[k] + ": " + breve(o[k]) + " → " + breve(l[k]));
+      });
+      if (JSON.stringify(o.servizi) !== JSON.stringify(l.servizi)) {
+        var piu = (l.servizi || []).filter(function (x) { return (o.servizi || []).indexOf(x) < 0; }).map(nomeServizio);
+        var meno = (o.servizi || []).filter(function (x) { return (l.servizi || []).indexOf(x) < 0; }).map(nomeServizio);
+        if (piu.length) r.push("lavorazioni aggiunte: " + piu.join(", "));
+        if (meno.length) r.push("lavorazioni tolte: " + meno.join(", "));
+      }
+      var f0 = (o.foto || []).map(function (f) { return f.file; }), f1 = (l.foto || []).map(function (f) { return f.file; });
+      if (JSON.stringify(f0) !== JSON.stringify(f1)) {
+        var nuove = f1.filter(function (x) { return f0.indexOf(x) < 0; }).length, tolte = f0.filter(function (x) { return f1.indexOf(x) < 0; }).length;
+        r.push("foto: " + [nuove ? nuove + " aggiunte" : "", tolte ? tolte + " tolte" : "", !nuove && !tolte ? "ordine cambiato" : ""].filter(Boolean).join(", ") + (f0[0] !== f1[0] ? " (nuova copertina)" : ""));
+      }
+      if (JSON.stringify(o.primaDopo || null) !== JSON.stringify(l.primaDopo || null)) r.push(!l.primaDopo ? "prima e dopo tolto" : !o.primaDopo ? "prima e dopo aggiunto" : "foto del prima e dopo cambiate");
+      if (r.length) aggiungi("Lavori", nome + ": " + r.join("; "));
+    });
+    L0.forEach(function (o) { if (!m1[o.slug]) aggiungi("Lavori", "Eliminato \u201c" + (senzaTodo(o.titolo) || o.slug) + "\u201d"); });
+    var ord0 = L0.map(function (l) { return l.slug; }).filter(function (s) { return m1[s]; }), ord1 = L1.map(function (l) { return l.slug; }).filter(function (s) { return m0[s]; });
+    if (JSON.stringify(ord0) !== JSON.stringify(ord1)) aggiungi("Lavori", "Ordine dei lavori cambiato (in evidenza ora: \u201c" + (senzaTodo(L1[0] && L1[0].titolo) || "—") + "\u201d)");
+
+    // testi e foto, con i nomi dei campi del pannello
+    var visti = {};
+    SEZIONI.forEach(function (sez) {
+      sez.campi.forEach(function (c) {
+        visti[c.f + "|" + c.p] = true;
+        var a = c.p ? leggi(prima[c.f], c.p) : prima[c.f], b = c.p ? leggi(S.dati[c.f], c.p) : S.dati[c.f];
+        if (JSON.stringify(a) === JSON.stringify(b)) return;
+        var titolo = "Testi e foto › " + sez.nome;
+        if (c.t === "foto") return aggiungi(titolo, c.l + ": nuova foto");
+        if (c.t === "lista" || c.t === "elenco") {
+          a = a || []; b = b || [];
+          var chiave = function (x) { return typeof x === "object" ? (x.id || x.d || x.nome || x.testo || x.valore || JSON.stringify(x)) : x; };
+          var ka = a.map(chiave), kb = b.map(chiave);
+          var agg = b.filter(function (x, i) { return ka.indexOf(kb[i]) < 0; }), tol = a.filter(function (x, i) { return kb.indexOf(ka[i]) < 0; });
+          var parti = [];
+          if (agg.length) parti.push("aggiunte: " + breve(agg));
+          if (tol.length) parti.push("tolte: " + breve(tol));
+          var mod = b.filter(function (x, i) { var k = ka.indexOf(kb[i]); return k >= 0 && JSON.stringify(a[k]) !== JSON.stringify(x); }).length;
+          if (mod) parti.push(mod + (mod === 1 ? " voce modificata" : " voci modificate"));
+          if (!parti.length) parti.push("ordine cambiato");
+          return aggiungi(titolo, c.l + ": " + parti.join("; "));
+        }
+        aggiungi(titolo, c.l + ": " + breve(a) + " → " + breve(b));
+      });
+    });
+    // cancellazione di foto non più usate
+    if (S.elimina.length) aggiungi("Foto", S.elimina.length + (S.elimina.length === 1 ? " foto non più usata viene cancellata" : " foto non più usate vengono cancellate"));
+    return gruppi;
+  }
+  function riepilogoInTesto(gruppi) {
+    var n = gruppi.reduce(function (t, g) { return t + g.righe.length; }, 0);
+    return (n === 1 ? "1 modifica" : n + " modifiche") + "\n" + gruppi.map(function (g) { return g.titolo + "\n" + g.righe.map(function (r) { return "- " + r; }).join("\n"); }).join("\n\n");
+  }
+
+  // ogni problema porta con sé dove andare per sistemarlo: { testo, vai: hash, campo: selettore da evidenziare }
   function controlliPrimaDiPubblicare() {
     var errori = [];
+    var elenco = function (a) { return a.length > 1 ? a.slice(0, -1).join(", ") + " e " + a[a.length - 1] : a[0]; };
+    var sezServizi = SEZIONI.filter(function (s) { return s.id === "servizi"; })[0];
+    var iServizi = sezServizi.campi.map(function (c) { return c.speciale; }).indexOf("servizi");
     S.dati[F.servizi].forEach(function (s, i) {
       var manca = [];
-      if (!String(s.nome || "").trim()) manca.push("nome");
-      if (!String(s.gruppo || "").trim()) manca.push("gruppo");
-      if (manca.length) errori.push("Lavorazione " + (s.nome || "n. " + (i + 1)) + ": manca " + manca.join(" e "));
+      if (!String(s.nome || "").trim()) manca.push("il nome");
+      if (!String(s.gruppo || "").trim()) manca.push("il gruppo");
+      if (manca.length) errori.push({ testo: "Lavorazione \"" + (s.nome || "n. " + (i + 1)) + "\": manca " + elenco(manca), vai: "testi/servizi", testiCampo: iServizi + "|" + i + "|" + (s.nome ? "gruppo" : "nome") });
     });
     S.dati[F.lavori].forEach(function (l) {
       if (l.visibile === false) return;
       var nome = senzaTodo(l.titolo) || "Lavoro senza titolo";
-      var manca = [];
-      if (!senzaTodo(l.titolo)) manca.push("titolo");
-      if (!senzaTodo(l.comune)) manca.push("comune");
-      if (!/^[A-Z]{2}$/.test(l.provincia || "")) manca.push("provincia (due lettere)");
-      if (!senzaTodo(l.anno)) manca.push("anno");
-      if (!l.foto || !l.foto.length) manca.push("almeno una foto");
-      if (l.primaDopo && (!l.primaDopo.prima || !l.primaDopo.dopo)) manca.push("le due foto del prima/dopo");
-      if (manca.length) errori.push(nome + ": manca " + manca.join(", "));
+      var manca = [], primo = null;
+      var segna = function (cosa, campo) { manca.push(cosa); if (!primo) primo = campo; };
+      if (!senzaTodo(l.titolo)) segna("il titolo", "#c-titolo");
+      if (!senzaTodo(l.comune)) segna("il comune", "#c-comune");
+      if (!/^[A-Z]{2}$/.test(l.provincia || "")) segna("la provincia (due lettere)", "#c-provincia");
+      if (!senzaTodo(l.anno)) segna("l'anno", "#c-anno");
+      if (!l.foto || !l.foto.length) segna("almeno una foto", "#foto");
+      if (l.primaDopo && (!l.primaDopo.prima || !l.primaDopo.dopo)) segna("le foto del prima e dopo (oppure spegni il confronto)", "#pd-foto");
+      if (manca.length) errori.push({ testo: nome + ": " + (manca.length === 1 && /^(le|almeno)/.test(manca[0]) ? "mancano " : "manca ") + elenco(manca), vai: "lavoro/" + encodeURIComponent(l.slug), campo: primo });
     });
     return errori;
   }
+
   function pubblica() {
     var errori = controlliPrimaDiPubblicare();
     if (errori.length) {
-      avvisoPubblica = { tipo: "errore", testo: "<b>Prima di pubblicare completa questi punti</b> (i lavori incompleti puoi anche spegnerli):<br>" + errori.map(esc).join("<br>") };
-      return disegnaBarraPubblica();
+      avvisoPubblica = { tipo: "errore", testo: "<b>Prima di pubblicare completa questi punti</b> (i lavori incompleti puoi anche spegnerli). Tocca un punto per andarci:" +
+        '<ul class="da-sistemare">' + errori.map(function (er, i) { return '<li><a href="#' + er.vai + '" data-errore="' + i + '">' + esc(er.testo) + ' ›</a></li>'; }).join("") + '</ul>' };
+      disegnaBarraPubblica();
+      $$("[data-errore]").forEach(function (a) {
+        a.onclick = function (ev) {
+          ev.preventDefault();
+          var er = errori[+a.dataset.errore];
+          avvisoPubblica = null;
+          if (er.testiCampo) campoDaAprire = { sez: "servizi", chiave: er.testiCampo };
+          if (location.hash === "#" + er.vai) vai(); else location.hash = er.vai;
+          // nella scheda del lavoro: si scorre al campo mancante e lo si evidenzia
+          if (er.campo) setTimeout(function () {
+            var el = $(er.campo, app); if (!el) return;
+            el.scrollIntoView({ block: "center", behavior: "smooth" });
+            var box = el.closest(".campo, .gruppo") || el;
+            box.classList.add("da-completare-evidenza"); setTimeout(function () { box.classList.remove("da-completare-evidenza"); }, 2500);
+            if (el.matches("input, textarea")) setTimeout(function () { el.focus({ preventScroll: true }); }, 300);
+          }, 150);
+        };
+      });
+      return;
     }
-    var btn = $("#pubblica"); btn.disabled = true; btn.textContent = "Pubblico…";
+    var gruppi = riepilogo();
+    var html = gruppi.length ? gruppi.map(function (g) {
+      return '<h3>' + esc(g.titolo) + '</h3><ul>' + g.righe.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join("") + '</ul>';
+    }).join("") : "<p>Nessuna modifica nei contenuti.</p>";
+    finestra({ titolo: "Riepilogo delle modifiche", testo: '</p><div class="riepilogo">' + html + '</div><p class="riepilogo-nota">Controlla e poi pubblica: il sito si aggiorna in circa un minuto. Il riepilogo resta nello Storico.', conferma: "Pubblica", annulla: "Torna alle modifiche", largo: true })
+      .then(function (si) { if (si) inviaPubblicazione(riepilogoInTesto(gruppi)); });
+  }
+  function inviaPubblicazione(messaggio) {
+    var btn = $("#pubblica"); if (btn) { btn.disabled = true; btn.textContent = "Pubblico…"; }
     var foto = fotoUsate();
     var corpo = {
       base: S.base,
       file: fileCambiati(),
       immagini: foto.map(function (p) { return { percorso: p, dati: S.fotoNuove[p] }; }),
       elimina: S.elimina,
-      messaggio: "Aggiornamento dal pannello",
+      messaggio: messaggio,
     };
     chiama("POST", "/api/pubblica", corpo).then(function (r) {
       if (r._stato === 401) { avvisoPubblica = null; return mostraAccesso("L'accesso è scaduto. Entra di nuovo: le modifiche sono ancora qui."); }
@@ -356,6 +475,28 @@
       avvisoPubblica = { tipo: "errore", testo: "<b>Connessione assente.</b> Le modifiche restano su questo telefono: riprova quando c'è rete." };
       disegnaBarraPubblica();
     });
+  }
+
+  // ---------------------------------------------------------------- storico delle pubblicazioni
+  function schermataStorico() {
+    pagina(barra("Storico", "#lavori") + '<main class="contenuto"><p class="caricamento">Carico lo storico…</p></main>');
+    chiama("GET", "/api/storico").then(function (r) {
+      if (r._stato === 401) return mostraAccesso();
+      var main = $("main.contenuto"); if (!main) return;
+      if (!r.voci) { main.innerHTML = '<div class="avviso errore"><p>' + esc(r.errore || "Storico non disponibile.") + '</p></div>'; return; }
+      var data = function (d) { try { return new Date(d).toLocaleString("it-IT", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }); } catch (e) { return d; } };
+      main.innerHTML = '<p style="margin:4px 0 16px;color:var(--testo-2);font-size:15px">Le ultime pubblicazioni, dalla più recente. Quelle fatte dal pannello hanno il riepilogo delle modifiche.</p>' +
+        r.voci.map(function (v) {
+          var righe = v.messaggio.split("\n"), titolo = righe.shift().replace(/^Pannello:\s*/, "");
+          var corpo = righe.join("\n").trim();
+          if (!v.pannello) return '<div class="storico-voce tecnica"><div class="storico-testa"><b>Aggiornamento tecnico del sito</b><span>' + esc(data(v.data)) + '</span></div><small>' + esc(titolo) + '</small></div>';
+          return '<details class="storico-voce"><summary class="storico-testa"><b>' + esc(titolo) + '</b><span>' + esc(data(v.data)) + '</span></summary>' +
+            (corpo ? '<div class="riepilogo">' + corpo.split("\n\n").map(function (blocco) {
+              var r2 = blocco.split("\n"), t = r2.shift();
+              return '<h3>' + esc(t) + '</h3><ul>' + r2.map(function (x) { return '<li>' + esc(x.replace(/^- /, "")) + '</li>'; }).join("") + '</ul>';
+            }).join("") + '</div>' : "") + '</details>';
+        }).join("");
+    }).catch(function () { var main = $("main.contenuto"); if (main) main.innerHTML = '<div class="avviso errore"><p>Connessione assente: lo storico non si può caricare.</p></div>'; });
   }
 
   // ---------------------------------------------------------------- foto: riduzione nel browser
@@ -462,7 +603,9 @@
         (pd.prima ? '<img class="pd-prima" src="' + esc(srcLavoro(pd.prima)) + '" alt="">' : "") +
         '<span class="pd-l pd-l1">Prima</span><span class="pd-l pd-l2">Dopo</span><span class="pd-maniglia" aria-hidden="true"></span></div></figure>' : "") +
       ((l.servizi || []).length ? '<p data-k="servizi">Lavorazioni: ' + l.servizi.map(function (s) { return '<a href="/#' + esc(s) + '">' + esc(nomeServizio(s)) + '</a>'; }).join(", ") + '</p>' : "") +
-      ((l.foto || []).length ? '<div class="gallery" data-k="foto">' + l.foto.map(function (f) {
+      // senza prima/dopo (attivo nella scheda) la prima foto va in grande al suo posto, come sul sito
+      (!pd && (l.foto || []).length ? '<figure class="foto-grande" data-k="foto"><img src="' + esc(srcLavoro(l.foto[0].file)) + '" alt=""><figcaption>' + esc(senzaTodo(l.foto[0].alt)) + '</figcaption></figure>' : "") +
+      ((l.foto || []).slice(pd ? 0 : 1).length ? '<div class="gallery" data-k="foto">' + l.foto.slice(pd ? 0 : 1).map(function (f) {
         return '<figure><img src="' + esc(srcLavoro(f.file)) + '" alt="" width="800" height="600"><figcaption>' + esc(senzaTodo(f.alt)) + '</figcaption></figure>';
       }).join("") + '</div>' : "") +
       '<a class="btn" href="/#contatti">' + esc(testi.schedaLavoro.pulsante) + '</a>';
