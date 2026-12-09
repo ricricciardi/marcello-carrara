@@ -43,8 +43,12 @@ export async function creaBrochure({ ROOT, DIST, C, T, CHI, SERVIZI, LAVORI, vca
 
   const COL = { grigio: "#4b4b44", grigio2: "#3f3f39", verde: "#93c7a1", verdeScuro: "#6fa47e", testo: "#4b4b44", testo2: "#66665e", chiaro2: "#c8c8c0", fondo: "#f5f5f2", linea: "#e2e2dc", bianco: "#ffffff" };
   const R = (h) => rgb(parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255);
-  const fontFile = (n) => fs.readFileSync(path.join(ROOT, "tools/brochure", `Manrope-${n}.ttf`));
-  const logo = (nome) => fs.readFileSync(path.join(ROOT, "assets/logo", nome));
+  // pdf-lib legge i byte dall'inizio della memoria del file: da Node 24 i file piccoli arrivano come pezzo di
+  // un blocco condiviso (byteOffset diverso da 0) e la foto sembrerebbe rotta ("SOI not found in JPEG").
+  // Una copia parte sempre da zero.
+  const leggi = (f) => new Uint8Array(fs.readFileSync(f));
+  const fontFile = (n) => leggi(path.join(ROOT, "tools/brochure", `Manrope-${n}.ttf`));
+  const logo = (nome) => leggi(path.join(ROOT, "assets/logo", nome));
 
   // QR del contatto: moduli a puntini, come sul sito (correzione d'errore Q)
   const qr = qrcode(0, "Q"); qr.addData(vcard(), "Byte"); qr.make();
@@ -61,7 +65,7 @@ export async function creaBrochure({ ROOT, DIST, C, T, CHI, SERVIZI, LAVORI, vca
     doc.setLanguage("it-IT");
     const F = { r: await doc.embedFont(fontFile("Regular"), { subset: true }), s: await doc.embedFont(fontFile("SemiBold"), { subset: true }), b: await doc.embedFont(fontFile("ExtraBold"), { subset: true }) };
     const cacheImg = new Map();
-    const img = async (file) => { if (!cacheImg.has(file)) cacheImg.set(file, file.endsWith(".png") ? await doc.embedPng(fs.readFileSync(file)) : await doc.embedJpg(fs.readFileSync(file))); return cacheImg.get(file); };
+    const img = async (file) => { if (!cacheImg.has(file)) cacheImg.set(file, file.endsWith(".png") ? await doc.embedPng(leggi(file)) : await doc.embedJpg(leggi(file))); return cacheImg.get(file); };
     const logoImg = async (nome) => { const k = "logo:" + nome; if (!cacheImg.has(k)) cacheImg.set(k, await doc.embedPng(logo(nome))); return cacheImg.get(k); };
 
     const B = abbondanza; // pt in più su ogni lato (3 mm = 8.5 pt) per la tipografia

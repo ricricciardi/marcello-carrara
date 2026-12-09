@@ -90,7 +90,7 @@ h3{font-size:21px;line-height:1.2}
 /* logo: misure intere (larghezza e altezza in pixel interi, nello stesso rapporto del disegno 1404x1231)
    e nessuna transizione sulla misura, così il browser lo ridisegna sempre nitido invece di scalarlo */
 .brand .logo-anim{width:57px;height:50px;flex:none;overflow:visible;shape-rendering:geometricPrecision}
-.brand strong{display:block;font-size:18px;font-weight:800}
+.brand strong{display:block;font-size:18px;font-weight:800;margin-top:10px} /* abbassa il nome per allinearlo al tetto del logo */
 .brand small{display:block;font-size:13.5px;color:var(--su-scuro-2)}
 .nav{display:flex;gap:28px;font-size:16px}
 .nav a{color:var(--su-scuro);text-decoration:none;opacity:.85}
@@ -474,6 +474,8 @@ mark.todo{background:none;color:inherit;padding:0}
   .top .wrap{justify-content:center}
   /* sottotitolo sotto il nome sempre visibile */
   .brand small{display:block;font-size:12px}
+  /* il logo è più piccolo (43 px invece di 50): lo spostamento del nome scala nella stessa proporzione */
+  .brand strong{margin-top:9px}
   /* immagini a tutta larghezza: escono dal margine della pagina e perdono gli angoli arrotondati */
   .ambito .foto,.griglia-lavori .foto,.pd-home .pd-area,.gallery figure,.job .pd .pd-area,.foto-grande img{margin-left:-28px;margin-right:-28px;border-radius:0}
   .foto-grande figcaption{padding-left:0}

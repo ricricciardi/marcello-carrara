@@ -85,7 +85,10 @@ def disegna(versione, tema):
     x_max, y_min, y_max = L, 0.0, H
     if V["righe"]:
         alt = [r[1] * 1.15 for r in V["righe"]]
-        y = (H - sum(alt)) / 2
+        # come nell'intestazione del sito: il nome ha 10 px di margine sopra (lo allinea al tetto del logo)
+        # e il blocco di testo, margine compreso, resta centrato in altezza sul logo
+        SOPRA = 10.0
+        y = (H - sum(alt) - SOPRA) / 2 + SOPRA
         for (testo, size, peso, colore), a in zip(V["righe"], alt):
             # come il browser: mezza interlinea sopra, poi l'ascendente
             base = y + (a - (ASC - DESC) * size / UPM) / 2 + ASC * size / UPM

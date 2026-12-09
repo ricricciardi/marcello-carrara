@@ -11,8 +11,8 @@
      "anteprima": "MC-chiaro.svg",
      "zip": {
       "file": "MC-chiaro.zip",
-      "byte": 441397,
-      "v": "3b9c0c64"
+      "byte": 441395,
+      "v": "be84997f"
      },
      "file": [
       {
@@ -57,8 +57,8 @@
        "formato": "PDF",
        "titolo": "PDF vettoriale",
        "uso": "Il formato da mandare alla tipografia: biglietti, volantini, adesivi, cartelli.",
-       "byte": 2793,
-       "v": "5d11982c"
+       "byte": 2794,
+       "v": "5eb957ce"
       },
       {
        "gruppo": "stampa",
@@ -67,7 +67,7 @@
        "titolo": "EPS vettoriale",
        "uso": "Per tipografie e serigrafie che usano programmi più vecchi (furgone, abbigliamento).",
        "byte": 6680,
-       "v": "97b25b4d"
+       "v": "9d02ab28"
       },
       {
        "gruppo": "stampa",
@@ -87,8 +87,8 @@
      "anteprima": "MC-scuro.svg",
      "zip": {
       "file": "MC-scuro.zip",
-      "byte": 372442,
-      "v": "c88b1fa0"
+      "byte": 372443,
+      "v": "304ddbbb"
      },
      "file": [
       {
@@ -134,7 +134,7 @@
        "titolo": "PDF vettoriale",
        "uso": "Il formato da mandare alla tipografia: biglietti, volantini, adesivi, cartelli.",
        "byte": 2785,
-       "v": "1e1e0061"
+       "v": "8b125dc5"
       },
       {
        "gruppo": "stampa",
@@ -143,7 +143,7 @@
        "titolo": "EPS vettoriale",
        "uso": "Per tipografie e serigrafie che usano programmi più vecchi (furgone, abbigliamento).",
        "byte": 6628,
-       "v": "d743765f"
+       "v": "b27e6821"
       },
       {
        "gruppo": "stampa",
@@ -169,8 +169,8 @@
      "anteprima": "MC-Marcello-Carrara-chiaro.svg",
      "zip": {
       "file": "MC-Marcello-Carrara-chiaro.zip",
-      "byte": 289482,
-      "v": "e4c8ff02"
+      "byte": 289553,
+      "v": "8cee460b"
      },
      "file": [
       {
@@ -179,8 +179,8 @@
        "formato": "SVG",
        "titolo": "SVG vettoriale",
        "uso": "Per il sito, per chi fa grafica: si ingrandisce senza perdere qualità.",
-       "byte": 12041,
-       "v": "3f274064"
+       "byte": 12045,
+       "v": "8f2a659b"
       },
       {
        "gruppo": "web",
@@ -188,8 +188,8 @@
        "formato": "PNG",
        "titolo": "PNG trasparente 1600×434 px",
        "uso": "Per social, email, documenti online: sfondo trasparente.",
-       "byte": 45180,
-       "v": "cb870ccc"
+       "byte": 45158,
+       "v": "4964dc69"
       },
       {
        "gruppo": "web",
@@ -197,8 +197,8 @@
        "formato": "JPG",
        "titolo": "JPG con sfondo 2016×704 px",
        "uso": "Per Word, WhatsApp, programmi che non gestiscono la trasparenza.",
-       "byte": 75492,
-       "v": "a71658c2"
+       "byte": 75165,
+       "v": "1967232b"
       },
       {
        "gruppo": "stampa",
@@ -206,8 +206,8 @@
        "formato": "PDF",
        "titolo": "PDF vettoriale",
        "uso": "Il formato da mandare alla tipografia: biglietti, volantini, adesivi, cartelli.",
-       "byte": 8471,
-       "v": "4410ad3b"
+       "byte": 8482,
+       "v": "420d5fec"
       },
       {
        "gruppo": "stampa",
@@ -215,8 +215,8 @@
        "formato": "EPS",
        "titolo": "EPS vettoriale",
        "uso": "Per tipografie e serigrafie che usano programmi più vecchi (furgone, abbigliamento).",
-       "byte": 22119,
-       "v": "559f8417"
+       "byte": 22107,
+       "v": "17cf80a1"
       },
       {
        "gruppo": "stampa",
@@ -224,8 +224,8 @@
        "formato": "PNG",
        "titolo": "PNG alta risoluzione 6000×1627 px",
        "uso": "Immagine grande: a 300 dpi stampa fino a 51 cm di larghezza.",
-       "byte": 205051,
-       "v": "7caddf29"
+       "byte": 204911,
+       "v": "9fbcab48"
       }
      ]
     },
@@ -236,8 +236,8 @@
      "anteprima": "MC-Marcello-Carrara-scuro.svg",
      "zip": {
       "file": "MC-Marcello-Carrara-scuro.zip",
-      "byte": 239969,
-      "v": "7000b20d"
+      "byte": 239938,
+      "v": "8591529c"
      },
      "file": [
       {
@@ -246,8 +246,8 @@
        "formato": "SVG",
        "titolo": "SVG vettoriale",
        "uso": "Per il sito, per chi fa grafica: si ingrandisce senza perdere qualità.",
-       "byte": 12039,
-       "v": "a9f0001d"
+       "byte": 12043,
+       "v": "1f89e9fa"
       },
       {
        "gruppo": "web",
@@ -255,8 +255,8 @@
        "formato": "PNG",
        "titolo": "PNG trasparente 1600×434 px",
        "uso": "Per social, email, documenti online: sfondo trasparente.",
-       "byte": 34904,
-       "v": "a1e38be8"
+       "byte": 34676,
+       "v": "069668e2"
       },
       {
        "gruppo": "web",
@@ -264,8 +264,8 @@
        "formato": "JPG",
        "titolo": "JPG con sfondo 2016×704 px",
        "uso": "Per Word, WhatsApp, programmi che non gestiscono la trasparenza.",
-       "byte": 75748,
-       "v": "29483222"
+       "byte": 75384,
+       "v": "4bebbd4d"
       },
       {
        "gruppo": "stampa",
@@ -273,8 +273,8 @@
        "formato": "PDF",
        "titolo": "PDF vettoriale",
        "uso": "Il formato da mandare alla tipografia: biglietti, volantini, adesivi, cartelli.",
-       "byte": 8461,
-       "v": "326602f2"
+       "byte": 8473,
+       "v": "c597735d"
       },
       {
        "gruppo": "stampa",
@@ -282,8 +282,8 @@
        "formato": "EPS",
        "titolo": "EPS vettoriale",
        "uso": "Per tipografie e serigrafie che usano programmi più vecchi (furgone, abbigliamento).",
-       "byte": 22067,
-       "v": "345f05d4"
+       "byte": 22055,
+       "v": "183b791d"
       },
       {
        "gruppo": "stampa",
@@ -291,8 +291,8 @@
        "formato": "PNG",
        "titolo": "PNG alta risoluzione 6000×1627 px",
        "uso": "Immagine grande: a 300 dpi stampa fino a 51 cm di larghezza.",
-       "byte": 165494,
-       "v": "df10f756"
+       "byte": 165418,
+       "v": "f0c880a0"
       }
      ]
     }
@@ -309,8 +309,8 @@
      "anteprima": "MC-Marcello-Carrara-coperture-chiaro.svg",
      "zip": {
       "file": "MC-Marcello-Carrara-coperture-chiaro.zip",
-      "byte": 409315,
-      "v": "ae1d724b"
+      "byte": 409255,
+      "v": "ed393e8d"
      },
      "file": [
       {
@@ -319,8 +319,8 @@
        "formato": "SVG",
        "titolo": "SVG vettoriale",
        "uso": "Per il sito, per chi fa grafica: si ingrandisce senza perdere qualità.",
-       "byte": 26565,
-       "v": "2323c272"
+       "byte": 26678,
+       "v": "341b85e2"
       },
       {
        "gruppo": "web",
@@ -328,8 +328,8 @@
        "formato": "PNG",
        "titolo": "PNG trasparente 1600×342 px",
        "uso": "Per social, email, documenti online: sfondo trasparente.",
-       "byte": 59904,
-       "v": "cda777c1"
+       "byte": 59707,
+       "v": "31819b2f"
       },
       {
        "gruppo": "web",
@@ -337,8 +337,8 @@
        "formato": "JPG",
        "titolo": "JPG con sfondo 2016×601 px",
        "uso": "Per Word, WhatsApp, programmi che non gestiscono la trasparenza.",
-       "byte": 91959,
-       "v": "bdb13364"
+       "byte": 93102,
+       "v": "7482075a"
       },
       {
        "gruppo": "stampa",
@@ -346,8 +346,8 @@
        "formato": "PDF",
        "titolo": "PDF vettoriale",
        "uso": "Il formato da mandare alla tipografia: biglietti, volantini, adesivi, cartelli.",
-       "byte": 17768,
-       "v": "d898a3b2"
+       "byte": 17729,
+       "v": "44ae179e"
       },
       {
        "gruppo": "stampa",
@@ -355,8 +355,8 @@
        "formato": "EPS",
        "titolo": "EPS vettoriale",
        "uso": "Per tipografie e serigrafie che usano programmi più vecchi (furgone, abbigliamento).",
-       "byte": 48027,
-       "v": "12fc7047"
+       "byte": 48046,
+       "v": "dbe2f214"
       },
       {
        "gruppo": "stampa",
@@ -364,8 +364,8 @@
        "formato": "PNG",
        "titolo": "PNG alta risoluzione 6000×1283 px",
        "uso": "Immagine grande: a 300 dpi stampa fino a 51 cm di larghezza.",
-       "byte": 256853,
-       "v": "ef971463"
+       "byte": 256090,
+       "v": "7da37bf9"
       }
      ]
     },
@@ -376,8 +376,8 @@
      "anteprima": "MC-Marcello-Carrara-coperture-scuro.svg",
      "zip": {
       "file": "MC-Marcello-Carrara-coperture-scuro.zip",
-      "byte": 366197,
-      "v": "a23ff9a2"
+      "byte": 366066,
+      "v": "e9973339"
      },
      "file": [
       {
@@ -386,8 +386,8 @@
        "formato": "SVG",
        "titolo": "SVG vettoriale",
        "uso": "Per il sito, per chi fa grafica: si ingrandisce senza perdere qualità.",
-       "byte": 26563,
-       "v": "e74e62a6"
+       "byte": 26676,
+       "v": "758b289d"
       },
       {
        "gruppo": "web",
@@ -395,8 +395,8 @@
        "formato": "PNG",
        "titolo": "PNG trasparente 1600×342 px",
        "uso": "Per social, email, documenti online: sfondo trasparente.",
-       "byte": 52011,
-       "v": "3d1859f4"
+       "byte": 51586,
+       "v": "118e772c"
       },
       {
        "gruppo": "web",
@@ -404,8 +404,8 @@
        "formato": "JPG",
        "titolo": "JPG con sfondo 2016×601 px",
        "uso": "Per Word, WhatsApp, programmi che non gestiscono la trasparenza.",
-       "byte": 88715,
-       "v": "6639b2f4"
+       "byte": 89597,
+       "v": "aee804b8"
       },
       {
        "gruppo": "stampa",
@@ -413,8 +413,8 @@
        "formato": "PDF",
        "titolo": "PDF vettoriale",
        "uso": "Il formato da mandare alla tipografia: biglietti, volantini, adesivi, cartelli.",
-       "byte": 17762,
-       "v": "f0142a22"
+       "byte": 17721,
+       "v": "eb84adbc"
       },
       {
        "gruppo": "stampa",
@@ -422,8 +422,8 @@
        "formato": "EPS",
        "titolo": "EPS vettoriale",
        "uso": "Per tipografie e serigrafie che usano programmi più vecchi (furgone, abbigliamento).",
-       "byte": 47985,
-       "v": "cdd2ba14"
+       "byte": 48004,
+       "v": "8bd29a63"
       },
       {
        "gruppo": "stampa",
@@ -431,8 +431,8 @@
        "formato": "PNG",
        "titolo": "PNG alta risoluzione 6000×1283 px",
        "uso": "Immagine grande: a 300 dpi stampa fino a 51 cm di larghezza.",
-       "byte": 225442,
-       "v": "5ce02789"
+       "byte": 223761,
+       "v": "48efbe74"
       }
      ]
     }
@@ -441,7 +441,7 @@
  ],
  "tutto": {
   "file": "Logo-MC-Marcello-Carrara.zip",
-  "byte": 2118692,
-  "v": "af72902a"
+  "byte": 2118540,
+  "v": "1b87c4c0"
  }
 }
