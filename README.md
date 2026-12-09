@@ -108,3 +108,9 @@ Tre versioni (MC; MC Marcello Carrara; MC Marcello Carrara + Coperture e imperme
 SVG, PNG trasparente 1600 px, JPG con sfondo, PDF ed EPS vettoriali, PNG 6000 px per la stampa (e l'immagine profilo quadrata per MC), più uno .zip per versione e uno con tutto.
 Le scritte sono convertite in tracciati (font Manrope, stesse proporzioni dell'intestazione del sito), quindi i file si stampano uguali anche dove il font non c'è.
 I file sono nel repository: si rigenerano solo se cambia il logo, con `python3 tools/kit-logo.py` (servono fonttools, uharfbuzz, pillow e rsvg-convert).
+
+## Brochure e presentazione (pannello → Materiali)
+A ogni build (quindi a ogni pubblicazione) `tools/brochure.mjs` crea in `dist/brochure/` la brochure A4 in PDF (per email e per la tipografia, con 3 mm di abbondanza),
+la presentazione PowerPoint 16:9 (una slide per lavoro) e lo zip del font Manrope. Prende testi, lavori accesi e foto dal sito; i dati con `TODO-` restano fuori.
+Le librerie (pdf-lib, fontkit, pptxgenjs, jszip) sono copiate in `tools/vendor/`, i font statici in `tools/brochure/`: la build continua a non installare nulla.
+Se la brochure non si crea, la build scrive "Brochure non creata" e il sito si pubblica comunque.

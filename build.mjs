@@ -555,6 +555,14 @@ copyDir(path.join(ROOT, "admin"), path.join(DIST, "admin")); // pannello di Marc
   fs.writeFileSync(fPannelloJs, fs.readFileSync(fPannelloJs, "utf8").replace('"__LOGO_SVG__"', JSON.stringify(LOGO_HEADER)));
 }
 
+// brochure PDF e presentazione PowerPoint con i contenuti appena pubblicati (pannello → Materiali)
+// se qualcosa va storto la brochure manca, ma il sito si pubblica lo stesso
+try {
+  const { creaBrochure } = await import("./tools/brochure.mjs");
+  const br = await creaBrochure({ ROOT, DIST, C, T, CHI, SERVIZI, LAVORI, vcard, qrcode });
+  console.log("Brochure:", br.file.map((f) => `${f.file} ${Math.round(f.byte / 1024)} KB`).join(", "));
+} catch (e) { console.warn("Brochure non creata:", e.message); }
+
 fs.writeFileSync(path.join(DIST, "index.html"), home());
 fs.mkdirSync(path.join(DIST, "privacy"), { recursive: true });
 fs.writeFileSync(path.join(DIST, "privacy", "index.html"), privacy());
@@ -578,6 +586,10 @@ fs.writeFileSync(path.join(DIST, "_headers"), `/*
 
 /admin/*
   X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-cache
+
+/brochure/*
+  X-Robots-Tag: noindex
   Cache-Control: no-cache
 `);
 fs.writeFileSync(path.join(DIST, "marcello-carrara.vcf"), vcard());

@@ -208,7 +208,7 @@ details.storico-voce[open] .storico-testa{margin-bottom:10px}
 .barra .con-icona{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .icona-barra{width:17px;height:17px;flex:none}
 /* sul telefono, nelle schermate principali, accanto al logo non serve la scritta "Pannello": lo spazio va alle voci */
-@media (max-width:480px){.barra.principale h1{font-size:0}}
+.barra.principale h1{font-size:0}
 /* lavori: maniglia per trascinare e anteprima della griglia */
 .maniglia{border:0;background:none;color:var(--testo-2);padding:10px 2px;margin:-10px -4px -10px -6px;cursor:grab;touch-action:none;display:grid;place-items:center;border-radius:6px}
 .maniglia:focus-visible{outline:2px solid var(--sage-premuto)}
@@ -254,4 +254,12 @@ body.trascinando,body.trascinando *{cursor:grabbing!important;user-select:none;-
 .esporta-logo .finestra-azioni{margin-top:14px}
 .esporta-logo .finestra-azioni .btn{text-decoration:none}
 /* campo che si sta modificando: giallo come il suo punto nell'anteprima */
+.campo-evidenziato input:focus,.campo-evidenziato textarea:focus,.campo-evidenziato select:focus,.voce-lista.campo-evidenziato input:focus,.voce-lista.campo-evidenziato textarea:focus{outline-color:#ffc400;border-color:#ffc400}
 .campo-evidenziato{background:#fff6cc;border-radius:8px;box-shadow:0 0 0 8px #fff6cc,0 0 0 10px rgba(255,196,0,.55);transition:background .2s,box-shadow .2s}
+/* materiali: brochure */
+.brochure h3{font-size:15px;margin:16px 0 6px}
+.brochure-anteprima{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin:6px 0 4px}
+.brochure-anteprima iframe{width:100%;height:560px;border:1px solid var(--linea);border-radius:var(--r);background:#ecece7}
+@media (max-width:700px){.brochure-anteprima iframe{display:none}}
+.titolo-materiali{font-size:20px;margin:26px 0 6px}
+.caricamento.con-logo .logo-anim{overflow:visible}

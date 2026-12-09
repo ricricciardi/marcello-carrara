@@ -262,14 +262,14 @@
   function barra(titolo, indietro) {
     return '<header class="barra' + (indietro ? "" : " principale") + '">' + (indietro ? '<a class="indietro" href="' + indietro + '" aria-label="Indietro">←</a>' : "") +
       LOGO +
-      '<h1>' + esc(titolo) + '</h1>' + (indietro ? "" : '<a href="#storico" class="con-icona">' + ICONA_STORICO + 'Storico</a>') + '<a href="/" target="_blank" rel="noopener" class="con-icona">Vai al sito' + ICONA_FRECCIA + '</a>' +
+      '<h1>' + esc(titolo) + '</h1>' + (indietro ? "" : '<a href="#storico" class="con-icona">' + ICONA_STORICO + 'Storico</a>') + '<a href="/" target="_blank" rel="noopener" class="con-icona">' + ICONA_FRECCIA + 'Vai al sito</a>' +
       (indietro ? "" : '<button class="link con-icona" id="esci">' + ICONA_ESCI + 'Esci</button>') + '</header>';
   }
   function schede(attiva) {
     return '<nav class="schede" aria-label="Cosa vuoi modificare"><div class="schede-gruppo">' +
       '<a href="#lavori" class="' + (attiva === "lavori" ? "attiva" : "") + '"' + (attiva === "lavori" ? ' aria-current="page"' : "") + '>Lavori</a>' +
       '<a href="#testi" class="' + (attiva === "testi" ? "attiva" : "") + '"' + (attiva === "testi" ? ' aria-current="page"' : "") + '>Testi e foto</a>' +
-      '<a href="#logo" class="' + (attiva === "logo" ? "attiva" : "") + '"' + (attiva === "logo" ? ' aria-current="page"' : "") + '>Logo</a></div></nav>';
+      '<a href="#logo" class="' + (attiva === "logo" ? "attiva" : "") + '"' + (attiva === "logo" ? ' aria-current="page"' : "") + '>Materiali</a></div></nav>';
   }
   // orologio con freccia all'indietro: la cronologia delle pubblicazioni
   var ICONA_STORICO = '<svg class="icona-barra" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6M3.5 4v4h4M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -584,10 +584,15 @@
   function pesoFile(b) { return b >= 1e6 ? (b / 1e6).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(b / 1e3)) + " KB"; }
   function linkLogo(x) { return "/assets/logo/" + encodeURIComponent(x.file) + "?v=" + x.v; }
   function schermataLogo() {
-    pagina(barra("Pannello") + schede("logo") + '<main class="contenuto logo-kit">' + htmlCaricamento("Carico i loghi…") + '</main>'); avviaCaricamento();
-    fetch("/assets/logo/kit.json?t=" + Date.now()).then(function (r) { return r.json(); }).then(function (kit) {
+    pagina(barra("Pannello") + schede("logo") + '<main class="contenuto logo-kit">' + htmlCaricamento("Carico i materiali…") + '</main>'); avviaCaricamento();
+    var t = Date.now();
+    Promise.all([
+      fetch("/assets/logo/kit.json?t=" + t).then(function (r) { return r.json(); }),
+      fetch("/brochure/brochure.json?t=" + t).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+    ]).then(function (ris) {
+      var kit = ris[0], br = ris[1];
       var main = $("main.logo-kit"); if (!main) return;
-      main.innerHTML = '<p class="intro-logo">Il logo in tre versioni, per sfondo chiaro e per sfondo scuro. Con <b>Esporta</b> scegli il file giusto per il web o per la tipografia: le scritte sono già convertite in forme, quindi si stampa uguale ovunque.</p>' +
+      main.innerHTML = htmlBrochure(br) + '<h2 class="titolo-materiali">Logo</h2><p class="intro-logo">Il logo in tre versioni, per sfondo chiaro e per sfondo scuro. Con <b>Esporta</b> scegli il file giusto per il web o per la tipografia: le scritte sono già convertite in forme, quindi si stampa uguale ovunque.</p>' +
         '<a class="btn largo" href="' + linkLogo(kit.tutto) + '" download="' + esc(kit.tutto.file) + '">Scarica tutti i loghi (.zip, ' + pesoFile(kit.tutto.byte) + ')</a>' +
         kit.versioni.map(function (v, iv) {
           return '<section class="gruppo logo-versione"><h2>' + esc(v.nome) + '</h2><div class="logo-coppia">' + v.temi.map(function (t, it) {
@@ -599,6 +604,29 @@
         b.onclick = function () { var k = b.dataset.esporta.split("|"); esportaLogo(kit.versioni[+k[0]], kit.versioni[+k[0]].temi[+k[1]]); };
       });
     }).catch(function () { var main = $("main.logo-kit"); if (main) main.innerHTML = '<div class="avviso errore"><p>I loghi non si caricano: controlla la connessione e riapri questa scheda.</p></div>'; });
+  }
+  // brochure PDF e presentazione: si rifanno da sole a ogni pubblicazione (build), con i contenuti online
+  function htmlBrochure(br) {
+    if (!br || !br.file) return '<section class="gruppo brochure"><h2>Brochure e presentazione</h2><p class="intro-logo">La brochure si crea alla prossima pubblicazione: torna qui un paio di minuti dopo.</p></section>';
+    var f = function (tipo) { return br.file.filter(function (x) { return x.tipo === tipo; })[0]; };
+    var link = function (x) { return "/brochure/" + encodeURIComponent(x.file) + "?v=" + encodeURIComponent(br.creata); };
+    var quando = ""; try { quando = new Date(br.creata).toLocaleString("it-IT", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }); } catch (e) {}
+    var pdf = f("pdf"), tip = f("pdf-tipografia"), ppt = f("pptx"), font = f("font");
+    var voce = function (x, formato, titolo, uso) {
+      return x ? '<li><a href="' + link(x) + '" download="' + esc(x.file) + '"><span class="formato-file">' + formato + '</span><span class="file-testo"><b>' + titolo + '</b><small>' + uso + '</small></span><span class="file-scarica">' + pesoFile(x.byte) + '<br><u>Scarica</u></span></a></li>' : "";
+    };
+    var modifiche = numeroModifiche();
+    return '<section class="gruppo brochure"><h2>Brochure e presentazione</h2>' +
+      '<p class="intro-logo">Fatte con i testi, i lavori e le foto del sito. Si aggiornano da sole a ogni pubblicazione' + (quando ? ' (ultima: ' + esc(quando) + ')' : "") + '.' +
+      (modifiche ? ' <b>Le modifiche non ancora pubblicate entreranno quando premi Pubblica.</b>' : "") + '</p>' +
+      (pdf ? '<div class="brochure-anteprima"><iframe src="' + link(pdf) + '#view=FitH&toolbar=0" title="Anteprima della brochure" loading="lazy"></iframe><a class="btn secondario piccolo" href="' + link(pdf) + '" target="_blank" rel="noopener">Apri la brochure a tutto schermo</a></div>' : "") +
+      '<h3>Brochure A4' + (pdf && pdf.pagine ? " · " + pdf.pagine + " pagine" : "") + '</h3><ul class="file-logo">' +
+      voce(pdf, "PDF", "Brochure per email e stampa in ufficio", "Si manda per email o WhatsApp e si stampa su A4 con una stampante normale.") +
+      voce(tip, "PDF", "Brochure per la tipografia", "Con 3 mm di abbondanza intorno: è quella da dare alla tipografia per la stampa professionale.") +
+      '</ul><h3>Presentazione 16:9' + (ppt && ppt.slide ? " · " + ppt.slide + " slide" : "") + '</h3><ul class="file-logo">' +
+      voce(ppt, "PPT", "Presentazione PowerPoint", "Una slide per argomento e una per ogni lavoro: da mostrare a un cliente, testi e foto si possono modificare.") +
+      voce(font, "TTF", "Font Manrope per la presentazione", "Se le scritte in PowerPoint non sembrano quelle del sito, installa questo font (gratuito).") +
+      '</ul><p class="nota-logo">Nella brochure vanno solo dati confermati: i numeri e i dati ancora da completare sul sito (anni, email, partita IVA…) restano fuori finché non li inserisci.</p></section>';
   }
   function esportaLogo(v, t) {
     var riga = function (x) {

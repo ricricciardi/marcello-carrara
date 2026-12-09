@@ -4,3 +4,6 @@ node_modules/
 .DS_Store
 .env*
 .dev.vars
+
+# librerie salvate nel progetto per la brochure (la build non installa nulla)
+!tools/vendor/node_modules/

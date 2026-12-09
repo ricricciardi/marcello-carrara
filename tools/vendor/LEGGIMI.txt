@@ -1,0 +1,9 @@
+Librerie usate da tools/brochure.mjs per creare la brochure PDF e la presentazione PowerPoint durante la build.
+Sono copiate qui (non installate) così la build su Cloudflare resta senza dipendenze.
+
+pdf-lib 1.17.1            MIT   https://github.com/Hopding/pdf-lib
+@pdf-lib/fontkit 1.1.1    MIT   https://github.com/Hopding/fontkit
+pptxgenjs 4.0.1           MIT   https://github.com/gitbrent/PptxGenJS
+jszip                     MIT   https://github.com/Stuk/jszip  (richiesta da pptxgenjs)
+
+Per aggiornarle: npm i pdf-lib @pdf-lib/fontkit pptxgenjs in una cartella a parte e ricopiare i file dist/.
