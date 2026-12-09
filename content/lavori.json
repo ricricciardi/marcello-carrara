@@ -1,6 +1,6 @@
 [
   {
-    "slug": "esempio-rifacimento-copertura-stabilimento-con-m-0",
+    "slug": "rifacimento-copertura-stabilimento-con-manto-in-tpo-dalmine",
     "titolo": "Rifacimento copertura stabilimento con manto in TPO",
     "comune": "Dalmine",
     "provincia": "BG",
@@ -33,7 +33,7 @@
     "visibile": true
   },
   {
-    "slug": "esempio-copertura-preparata-per-impianto-fotovol-1",
+    "slug": "copertura-preparata-per-impianto-fotovoltaico-brescia",
     "titolo": "Copertura preparata per impianto fotovoltaico",
     "comune": "Brescia",
     "provincia": "BS",
@@ -60,7 +60,7 @@
     "visibile": true
   },
   {
-    "slug": "esempio-impermeabilizzazione-centro-logistico-2",
+    "slug": "impermeabilizzazione-centro-logistico-castel-san-giovanni",
     "titolo": "Impermeabilizzazione centro logistico",
     "comune": "Castel San Giovanni",
     "provincia": "PC",
@@ -88,7 +88,7 @@
     "visibile": true
   },
   {
-    "slug": "esempio-ricerca-perdite-e-ripristino-lucernari-3",
+    "slug": "ricerca-perdite-e-ripristino-lucernari-seriate",
     "titolo": "Ricerca perdite e ripristino lucernari",
     "comune": "Seriate",
     "provincia": "BG",
@@ -120,7 +120,7 @@
     "visibile": true
   },
   {
-    "slug": "esempio-rifacimento-copertura-magazzino-4",
+    "slug": "rifacimento-copertura-magazzino-lugano",
     "titolo": "Rifacimento copertura magazzino",
     "comune": "Lugano",
     "provincia": "TI",
@@ -148,7 +148,7 @@
     "visibile": true
   },
   {
-    "slug": "esempio-isolamento-e-nuovo-manto-su-capannone-5",
+    "slug": "isolamento-e-nuovo-manto-su-capannone-verona",
     "titolo": "Isolamento e nuovo manto su capannone",
     "comune": "Verona",
     "provincia": "VR",
@@ -176,7 +176,7 @@
     "visibile": true
   },
   {
-    "slug": "esempio-linea-vita-e-parapetti-su-copertura-pian-6",
+    "slug": "linea-vita-e-parapetti-su-copertura-piana-lecco",
     "titolo": "Linea vita e parapetti su copertura piana",
     "comune": "Lecco",
     "provincia": "LC",
@@ -203,7 +203,7 @@
     "visibile": true
   },
   {
-    "slug": "esempio-copertura-centro-commerciale-8",
+    "slug": "copertura-centro-commerciale-novara",
     "titolo": "Copertura centro commerciale",
     "comune": "Novara",
     "provincia": "NO",
@@ -230,7 +230,7 @@
     "visibile": true
   },
   {
-    "slug": "esempio-copertura-per-fotovoltaico-su-stabilimen-10",
+    "slug": "copertura-per-fotovoltaico-su-stabilimento-alimentare-cremona",
     "titolo": "Copertura per fotovoltaico su stabilimento alimentare",
     "comune": "Cremona",
     "provincia": "CR",
@@ -257,7 +257,7 @@
     "visibile": true
   },
   {
-    "slug": "esempio-manutenzione-programmata-coperture-11",
+    "slug": "manutenzione-programmata-coperture-monza",
     "titolo": "Manutenzione programmata coperture",
     "comune": "Monza",
     "provincia": "MB",
