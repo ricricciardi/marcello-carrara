@@ -26,6 +26,30 @@
     x[last] = v;
   }
 
+  // ---------------------------------------------------------------- finestre di conferma e di avviso
+  // al posto di confirm() e alert() del browser: stessa grafica del pannello, testi chiari, pulsanti grandi
+  function finestra(o) {
+    return new Promise(function (ok) {
+      var d = document.createElement("dialog");
+      d.className = "finestra";
+      d.innerHTML = '<form method="dialog">' +
+        (o.titolo ? '<h2>' + esc(o.titolo) + '</h2>' : "") +
+        (o.testo ? '<p>' + o.testo + '</p>' : "") +
+        '<div class="finestra-azioni">' +
+        (o.annulla === false ? "" : '<button value="no" class="btn secondario">' + esc(o.annulla || "Annulla") + '</button>') +
+        '<button value="si" class="btn' + (o.pericolo ? " pericolo-pieno" : "") + '">' + esc(o.conferma || "OK") + '</button>' +
+        '</div></form>';
+      document.body.appendChild(d);
+      d.addEventListener("close", function () { var r = d.returnValue === "si"; d.remove(); ok(r); });
+      d.addEventListener("click", function (e) { if (e.target === d) d.close("no"); }); // tocco fuori = annulla
+      d.showModal();
+      var principale = d.querySelector('button[value="' + (o.pericolo ? "no" : "si") + '"]') || d.querySelector("button");
+      principale.focus();
+    });
+  }
+  function conferma(o) { return finestra(o); }
+  function avviso(testo, titolo) { return finestra({ titolo: titolo || "Attenzione", testo: esc(testo), conferma: "Ho capito", annulla: false }); }
+
   // ---------------------------------------------------------------- stato
   var F = { lavori: "content/lavori.json", testi: "content/testi.json", chi: "content/chi.json", faq: "content/faq.json", servizi: "content/servizi.json", config: "site.config.json" };
   var S = { base: null, orig: {}, dati: null, elimina: [], fotoNuove: {}, fotoMostra: {}, nuovi: {} };
@@ -136,7 +160,10 @@
       '<p>Se tieni le tue modifiche, sostituiscono quelle nuove nelle stesse parti del sito.</p>' +
       '<div class="azioni"><button class="btn" id="tieni">Tieni le mie modifiche</button><button class="btn secondario" id="scarta">Scarta le mie modifiche</button></div></div></div>';
     $("#tieni").onclick = function () { S.dati = b.dati; S.elimina = b.elimina || []; S.nuovi = b.nuovi || {}; salvaBozza(); vai(); };
-    $("#scarta").onclick = function () { if (confirm("Scartare le modifiche non pubblicate?")) { cancellaBozza(); vai(); } };
+    $("#scarta").onclick = function () {
+      conferma({ titolo: "Scartare le tue modifiche?", testo: "Le modifiche non pubblicate su questo telefono verranno perse.", conferma: "Scarta", pericolo: true })
+        .then(function (si) { if (si) { cancellaBozza(); vai(); } });
+    };
   }
 
   // ---------------------------------------------------------------- accesso
@@ -183,8 +210,8 @@
     var b = $("#esci"); if (!b) return;
     b.onclick = function () {
       var n = numeroModifiche();
-      if (n && !confirm("Hai modifiche non pubblicate: restano su questo telefono. Uscire?")) return;
-      chiama("POST", "/api/esci", {}).then(function () { mostraAccesso(); });
+      (n ? conferma({ titolo: "Uscire dal pannello?", testo: "Hai modifiche non ancora pubblicate. Non le perdi: restano su questo telefono e le ritrovi al prossimo accesso.", conferma: "Esci" }) : Promise.resolve(true))
+        .then(function (si) { if (si) chiama("POST", "/api/esci", {}).then(function () { mostraAccesso(); }); });
     };
   }
   function pagina(html) {
@@ -405,7 +432,7 @@
       pronta = true;
       aggiornaLavoroAnteprima(l);
     });
-    var tutto = $("#anteprima-tutto"); if (tutto) tutto.remove();
+    var tutto = $("#anteprima-tutto-box"); if (tutto) tutto.remove();
     var chiudi = $("#anteprima-chiudi");
     if (chiudi) chiudi.onclick = function () { document.body.classList.toggle("senza-anteprima"); chiudi.textContent = document.body.classList.contains("senza-anteprima") ? "Mostra" : "Nascondi"; };
     // ogni modifica nel pannello riscrive la pagina di anteprima
@@ -495,7 +522,13 @@
     });
     $("#vis").onchange = function (e) { l.visibile = e.target.checked; salvaBozza(); };
     $("#elimina").onclick = function () {
-      if (!confirm("Eliminare \"" + (senzaTodo(l.titolo) || "questo lavoro") + "\" con le sue foto? Sparisce dal sito alla prossima pubblicazione.")) return;
+      conferma({
+        titolo: "Eliminare questo lavoro?",
+        testo: "<b>" + esc(senzaTodo(l.titolo) || "Lavoro senza titolo") + "</b> verrà tolto dal sito insieme alle sue foto quando premi Pubblica.<br><br>Se vuoi solo nasconderlo per un po', spegni l'interruttore \"Visibile sul sito\": così lo puoi riaccendere quando vuoi.",
+        conferma: "Elimina il lavoro", annulla: "Tienilo", pericolo: true,
+      }).then(function (si) { if (si) eliminaLavoro(); });
+    };
+    var eliminaLavoro = function () {
       // le foto del lavoro (solo quelle nella cartella dei lavori, non le illustrazioni di esempio) si cancellano alla pubblicazione
       fotoDelLavoro(l).forEach(function (p) { if (!S.fotoNuove[p] && S.elimina.indexOf(p) < 0) S.elimina.push(p); });
       var L = lavori(); L.splice(L.indexOf(l), 1);
@@ -529,7 +562,7 @@
     var inp = $("input[type=file]", box);
     if (inp) inp.onchange = function () {
       var files = Array.prototype.slice.call(inp.files, 0, 6 - foto.length);
-      if (inp.files.length > files.length) alert("Al massimo 6 foto per lavoro: ne aggiungo " + files.length + ".");
+      if (inp.files.length > files.length) avviso("Ogni lavoro può avere al massimo 6 foto: ne aggiungo " + files.length + ".", "Troppe foto");
       box.classList.add("in-lavorazione");
       files.reduce(function (p, file) {
         return p.then(function () {
@@ -537,7 +570,7 @@
             foto.push({ file: perc.replace("assets/lavori/", ""), alt: senzaTodo(l.titolo) || "Copertura" });
           });
         });
-      }, Promise.resolve()).catch(function (e) { alert(e.message); }).then(function () {
+      }, Promise.resolve()).catch(function (e) { avviso(e.message, "Foto non caricata"); }).then(function () {
         box.classList.remove("in-lavorazione"); salvaBozza(); disegnaFotoLavoro(l); aggiornaLavoroAnteprima(l);
       });
     };
@@ -571,7 +604,7 @@
           if (vecchia && pd[k].indexOf("..") < 0 && !S.fotoNuove[vecchia] && S.elimina.indexOf(vecchia) < 0) S.elimina.push(vecchia);
           pd[k] = perc.replace("assets/lavori/", "");
           salvaBozza();
-        }).catch(function (e) { alert(e.message); }).then(function () { box.classList.remove("in-lavorazione"); disegnaPrimaDopo(l); aggiornaLavoroAnteprima(l); });
+        }).catch(function (e) { avviso(e.message, "Foto non caricata"); }).then(function () { box.classList.remove("in-lavorazione"); disegnaPrimaDopo(l); aggiornaLavoroAnteprima(l); });
       };
     });
   }
@@ -674,7 +707,7 @@
   var anteprima = null; // iframe
   function docAnteprima() { try { return anteprima && anteprima.contentDocument && anteprima.contentDocument.readyState !== "loading" ? anteprima.contentDocument : null; } catch (e) { return null; } }
   function htmlAnteprima() {
-    return '<aside class="anteprima" id="anteprima"><div class="anteprima-barra"><span>Anteprima di questa parte del sito</span><span><button type="button" class="link" id="anteprima-tutto">Mostra tutto il sito</button> · <button type="button" class="link" id="anteprima-chiudi">Nascondi</button></span></div>' +
+    return '<aside class="anteprima" id="anteprima"><div class="anteprima-barra"><span>Anteprima di questa parte del sito</span><span><span id="anteprima-tutto-box"><button type="button" class="link" id="anteprima-tutto">Mostra tutto il sito</button> · </span><button type="button" class="link" id="anteprima-chiudi">Nascondi</button></span></div>' +
       '<iframe src="/?anteprima" title="Anteprima del sito" id="anteprima-frame"></iframe></aside>';
   }
   function collegaAnteprima(sez) {
@@ -930,7 +963,7 @@
           var box = el.closest(".campo"); box.classList.add("in-lavorazione");
           caricaFoto(file, r.c.cartella, r.nomeFoto || r.c.nome, r.c.misure).then(function (perc) {
             r.set(perc.replace(r.c.rel, "")); salvaBozza(); mantieniScroll = id; schermataSezione(id);
-          }).catch(function (e) { alert(e.message); box.classList.remove("in-lavorazione"); });
+          }).catch(function (e) { avviso(e.message, "Foto non caricata"); box.classList.remove("in-lavorazione"); });
         };
         return;
       }
@@ -951,7 +984,15 @@
     };
     lista("data-l-su", function (r, i) { sposta(r.get(), i, -1); });
     lista("data-l-giu", function (r, i) { sposta(r.get(), i, 1); });
-    lista("data-l-togli", function (r, i) { if (confirm("Togliere questa voce?")) r.get().splice(i, 1); });
+    $$("[data-l-togli]", app).forEach(function (b) {
+      b.onclick = function () {
+        conferma({ titolo: "Togliere questa voce?", testo: "Sparisce dal sito quando premi Pubblica.", conferma: "Togli", pericolo: true }).then(function (si) {
+          if (!si) return;
+          risolvi(b.getAttribute("data-l-togli")).get().splice(+b.dataset.i, 1);
+          salvaBozza(); mantieniScroll = id; schermataSezione(id);
+        });
+      };
+    });
     lista("data-l-aggiungi", function (r) { var a = r.get(); a.push(r.c.voce ? copia(r.c.voce) : ""); });
   }
 

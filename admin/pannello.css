@@ -129,3 +129,15 @@ body.senza-anteprima .anteprima iframe{display:none}
 }
 
 .campo>label.interruttore{display:inline-flex}
+
+/* finestre di conferma (al posto di quelle del browser) */
+.finestra{border:0;border-radius:16px;padding:0;width:min(92vw,420px);box-shadow:0 20px 60px rgba(0,0,0,.25);color:var(--testo)}
+.finestra::backdrop{background:rgba(47,47,42,.55)}
+.finestra form{padding:22px 20px 18px}
+.finestra h2{font-size:19px;margin:0 0 10px;line-height:1.3}
+.finestra p{margin:0 0 20px;color:var(--testo-2);font-size:16px;line-height:1.5}
+.finestra p b{color:var(--testo)}
+.finestra-azioni{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.finestra-azioni .btn{flex:1 1 140px}
+.btn.pericolo-pieno{background:var(--rosso);color:#fff}
+.btn.pericolo-pieno:active{background:#a8412f}
