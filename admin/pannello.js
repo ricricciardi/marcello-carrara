@@ -168,12 +168,15 @@
     return schermataLavori();
   }
   function barra(titolo, indietro) {
-    return '<header class="barra">' + (indietro ? '<a href="' + indietro + '" aria-label="Indietro">←</a>' : "") +
+    return '<header class="barra">' + (indietro ? '<a class="indietro" href="' + indietro + '" aria-label="Indietro">←</a>' : "") +
+      '<img class="logo" src="/assets/logo-mc-bianco.svg" alt="MC" width="34" height="30">' +
       '<h1>' + esc(titolo) + '</h1><a href="/" target="_blank" rel="noopener">Vedi il sito</a>' +
       (indietro ? "" : '<button class="link" id="esci">Esci</button>') + '</header>';
   }
   function schede(attiva) {
-    return '<nav class="schede"><a href="#lavori" class="' + (attiva === "lavori" ? "attiva" : "") + '">Lavori</a><a href="#testi" class="' + (attiva === "testi" ? "attiva" : "") + '">Testi e foto</a></nav>';
+    return '<nav class="schede" aria-label="Cosa vuoi modificare"><div class="schede-gruppo">' +
+      '<a href="#lavori" class="' + (attiva === "lavori" ? "attiva" : "") + '"' + (attiva === "lavori" ? ' aria-current="page"' : "") + '>Lavori</a>' +
+      '<a href="#testi" class="' + (attiva === "testi" ? "attiva" : "") + '"' + (attiva === "testi" ? ' aria-current="page"' : "") + '>Testi e foto</a></div></nav>';
   }
   function collegaEsci() {
     var b = $("#esci"); if (!b) return;
@@ -341,6 +344,92 @@
     location.hash = "lavoro/" + encodeURIComponent(slug);
   }
 
+  // ---------------------------------------------------------------- LAVORI: anteprima della pagina del lavoro
+  // Si carica una pagina lavoro già online come modello (stessa grafica) e se ne riscrive il contenuto con
+  // i dati della scheda: ogni modifica si vede subito, anche per un lavoro nuovo non ancora pubblicato.
+  function migliaiaN(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+  function htmlLavoro(l) {
+    var nomeServizio = function (id) { var s = S.dati[F.servizi].filter(function (x) { return x.id === id; })[0]; return s ? s.nome : id; };
+    var t = senzaTodo(l.titolo) || "Titolo del lavoro", co = senzaTodo(l.comune) || "Comune", pr = l.provincia || "PR";
+    var voce = function (k, nome, val) { return '<div data-k="' + k + '"><dt>' + nome + '</dt><dd>' + val + '</dd></div>'; };
+    var pd = l.primaDopo;
+    var testi = S.dati[F.testi];
+    return '<a class="torna" href="/#lavori">' + esc(testi.schedaLavoro.torna) + '</a>' +
+      '<nav class="crumbs" aria-label="Percorso"><a href="/">Home</a> / <a href="/#lavori">Lavori</a> / ' + esc(t) + '</nav>' +
+      '<h1 data-k="titolo">' + esc(t) + ' a ' + esc(co) + ' (' + esc(pr) + ')</h1>' +
+      '<dl class="scheda">' +
+      voce("comune", "Luogo", esc(co) + " (" + esc(pr) + "), " + (l.paese === "CH" ? "Svizzera" : "Italia")) +
+      voce("anno", "Anno", esc(senzaTodo(l.anno))) +
+      voce("tipologia", "Tipo di copertura", esc(senzaTodo(l.tipologia))) +
+      voce("superficieMq", "Superficie", (senzaTodo(l.superficieMq) ? migliaiaN(senzaTodo(l.superficieMq)) : "") + " m²") +
+      (senzaTodo(l.durataGiorni) ? voce("durataGiorni", "Durata del cantiere", esc(senzaTodo(l.durataGiorni)) + " giorni") : "") +
+      voce("materiali", "Materiali", (l.materiali || []).map(esc).join(", ")) +
+      '</dl>' +
+      '<p class="testo" data-k="descrizione">' + (esc(senzaTodo(l.descrizione)) || '<span style="opacity:.5">Descrizione del lavoro</span>') + '</p>' +
+      (pd ? '<figure class="pd" style="--pos:50%" data-k="primaDopo"><div class="pd-area">' +
+        (pd.dopo ? '<img src="' + esc(srcLavoro(pd.dopo)) + '" alt="">' : '<div style="aspect-ratio:3/2;background:#ddd"></div>') +
+        (pd.prima ? '<img class="pd-prima" src="' + esc(srcLavoro(pd.prima)) + '" alt="">' : "") +
+        '<span class="pd-l pd-l1">Prima</span><span class="pd-l pd-l2">Dopo</span><span class="pd-maniglia" aria-hidden="true"></span></div></figure>' : "") +
+      '<p data-k="servizi">Lavorazioni: ' + (l.servizi || []).map(function (s) { return '<a href="/#' + esc(s) + '">' + esc(nomeServizio(s)) + '</a>'; }).join(", ") + '</p>' +
+      '<div class="gallery" data-k="foto">' + (l.foto || []).map(function (f) {
+        return '<figure><img src="' + esc(srcLavoro(f.file)) + '" alt="" width="800" height="600"><figcaption>' + esc(senzaTodo(f.alt)) + '</figcaption></figure>';
+      }).join("") + '</div>' +
+      '<a class="btn" href="/#contatti">' + esc(testi.schedaLavoro.pulsante) + '</a>';
+  }
+  // pagina modello: quella del lavoro stesso se è già online, altrimenti un altro lavoro pubblicato
+  function paginaModello(l) {
+    var online = JSON.parse(S.orig[F.lavori]).filter(function (x) { return x.visibile !== false; });
+    var stesso = online.filter(function (x) { return x.slug === l.slug; })[0];
+    var m = stesso || online[0];
+    return m ? "/lavori/" + encodeURIComponent(m.slug) + "/?anteprima" : null;
+  }
+  var CAMPO_DA_ANTEPRIMA = { titolo: "#c-titolo", comune: "#c-comune", anno: "#c-anno", tipologia: "#c-tipologia", superficieMq: "#c-superficieMq", durataGiorni: "#c-durataGiorni", materiali: "#c-mat", descrizione: "#c-descrizione", servizi: "[data-servizio]", foto: "#foto", primaDopo: "#pd-foto" };
+  var ANTEPRIMA_DA_CAMPO = { titolo: "titolo", comune: "comune", provincia: "comune", paese: "comune", anno: "anno", tipologia: "tipologia", superficieMq: "superficieMq", durataGiorni: "durataGiorni", descrizione: "descrizione" };
+  function collegaAnteprimaLavoro(l) {
+    anteprima = $("#anteprima-frame"); if (!anteprima) return;
+    var pronta = false;
+    anteprima.addEventListener("load", function () {
+      var d = docAnteprima(); if (!d) return;
+      var st = d.createElement("style");
+      st.textContent = ".mc-evidenza{outline:3px solid #93c7a1!important;outline-offset:4px;border-radius:4px}[data-k]{cursor:pointer}[data-k]:hover{outline:2px dashed #93c7a1;outline-offset:3px}footer,.su,.barra-mobile,.skip{display:none!important}@media (max-width:700px){.top{display:none!important}main.job{padding-top:4px}}";
+      d.head.appendChild(st);
+      d.addEventListener("click", function (e) {
+        var k = e.target.closest && e.target.closest("[data-k]");
+        e.preventDefault(); e.stopPropagation();
+        if (!k) return;
+        var campo = $(CAMPO_DA_ANTEPRIMA[k.dataset.k], app); if (!campo) return;
+        campo.scrollIntoView({ block: "center", behavior: "smooth" });
+        if (campo.focus) setTimeout(function () { campo.focus({ preventScroll: true }); }, 250);
+      }, true);
+      pronta = true;
+      aggiornaLavoroAnteprima(l);
+    });
+    var tutto = $("#anteprima-tutto"); if (tutto) tutto.remove();
+    var chiudi = $("#anteprima-chiudi");
+    if (chiudi) chiudi.onclick = function () { document.body.classList.toggle("senza-anteprima"); chiudi.textContent = document.body.classList.contains("senza-anteprima") ? "Mostra" : "Nascondi"; };
+    // ogni modifica nel pannello riscrive la pagina di anteprima
+    // (sull'editor di questa scheda, che viene ricreato a ogni apertura: niente ascoltatori che restano appesi)
+    var editor = $("main.editor", app);
+    editor.addEventListener("input", function () { if (pronta) aggiornaLavoroAnteprima(l); });
+    editor.addEventListener("change", function () { if (pronta) aggiornaLavoroAnteprima(l); });
+    $$("[data-k]", app).forEach(function (el) {
+      el.addEventListener("focus", function () { evidenziaLavoro(ANTEPRIMA_DA_CAMPO[el.dataset.k]); });
+    });
+    $("#c-mat").addEventListener("focus", function () { evidenziaLavoro("materiali"); });
+  }
+  function aggiornaLavoroAnteprima(l) {
+    var d = docAnteprima(); if (!d) return;
+    var main = d.querySelector("main"); if (!main) return;
+    var evid = ultimoEvidenziato && ultimoEvidenziato.dataset ? ultimoEvidenziato.dataset.k : null;
+    main.innerHTML = htmlLavoro(l);
+    ultimoEvidenziato = null;
+    if (evid) { var el = main.querySelector('[data-k="' + evid + '"]'); if (el) { el.classList.add("mc-evidenza"); ultimoEvidenziato = el; } }
+  }
+  function evidenziaLavoro(k) {
+    var d = docAnteprima(); if (!d || !k) return;
+    var el = d.querySelector('main [data-k="' + k + '"]'); if (el) mostraElemento(el);
+  }
+
   // ---------------------------------------------------------------- LAVORI: scheda
   function trovaLavoro(slug) { return lavori().filter(function (l) { return l.slug === slug; })[0]; }
   function schermataLavoro(slug) {
@@ -353,7 +442,10 @@
         (tipo === "area" ? '<textarea id="c-' + k + '" data-k="' + k + '">' + esc(senzaTodo(v)) + '</textarea>'
           : '<input id="c-' + k + '" type="text" data-k="' + k + '" value="' + esc(senzaTodo(v)) + '"' + (extra || "") + '>') + '</div>';
     };
-    var html = barra(senzaTodo(l.titolo) || "Nuovo lavoro", "#lavori") + '<main class="contenuto">' +
+    var modello = paginaModello(l);
+    var html = barra(senzaTodo(l.titolo) || "Nuovo lavoro", "#lavori") + '<div class="divisa">' +
+      (modello ? htmlAnteprima().replace('src="/?anteprima"', 'src="' + modello + '"').replace("Anteprima di questa parte del sito", "Anteprima della pagina del lavoro") : "") +
+      '<main class="contenuto editor">' +
       '<div class="gruppo"><label class="interruttore" style="font-size:16px;color:var(--testo);font-weight:700"><input type="checkbox" id="vis"' + (l.visibile === false ? "" : " checked") + '><span class="pista"></span>Visibile sul sito</label></div>' +
       '<div class="gruppo"><h2>Il lavoro</h2>' +
       campo("titolo", "Titolo", "testo", ' placeholder="Es. Rifacimento copertura capannone"') +
@@ -372,8 +464,9 @@
       '<div class="gruppo"><h2>Foto <small style="font-weight:500;color:var(--testo-2)">(massimo 6, la prima è la copertina)</small></h2><div class="foto-griglia" id="foto"></div></div>' +
       '<div class="gruppo"><h2>Prima e dopo</h2><label class="interruttore" style="font-size:16px;color:var(--testo)"><input type="checkbox" id="pd"' + (l.primaDopo ? " checked" : "") + '><span class="pista"></span>Mostra il confronto prima/dopo</label><div id="pd-foto" style="margin-top:14px"></div></div>' +
       '<div class="piede-editor"><a class="btn secondario" href="#lavori">Fatto</a><button class="btn pericolo" id="elimina">Elimina questo lavoro</button></div>' +
-      '</main>';
+      '</main></div>';
     pagina(html);
+    if (modello) collegaAnteprimaLavoro(l);
 
     var aggiornaSlug = function () {
       if (!S.nuovi[l.slug]) return;
@@ -444,7 +537,7 @@
           });
         });
       }, Promise.resolve()).catch(function (e) { alert(e.message); }).then(function () {
-        box.classList.remove("in-lavorazione"); salvaBozza(); disegnaFotoLavoro(l);
+        box.classList.remove("in-lavorazione"); salvaBozza(); disegnaFotoLavoro(l); aggiornaLavoroAnteprima(l);
       });
     };
     $$("[data-togli]", box).forEach(function (b) {
@@ -452,10 +545,10 @@
         var f = foto[+b.dataset.togli];
         var p = "assets/lavori/" + f.file;
         if (f.file.indexOf("..") < 0 && !S.fotoNuove[p] && S.elimina.indexOf(p) < 0) S.elimina.push(p);
-        foto.splice(+b.dataset.togli, 1); salvaBozza(); disegnaFotoLavoro(l);
+        foto.splice(+b.dataset.togli, 1); salvaBozza(); disegnaFotoLavoro(l); aggiornaLavoroAnteprima(l);
       };
     });
-    $$("[data-prima]", box).forEach(function (b) { b.onclick = function () { sposta(foto, +b.dataset.prima, -1); salvaBozza(); disegnaFotoLavoro(l); }; });
+    $$("[data-prima]", box).forEach(function (b) { b.onclick = function () { sposta(foto, +b.dataset.prima, -1); salvaBozza(); disegnaFotoLavoro(l); aggiornaLavoroAnteprima(l); }; });
   }
   function disegnaPrimaDopo(l) {
     var box = $("#pd-foto");
@@ -477,7 +570,7 @@
           if (vecchia && pd[k].indexOf("..") < 0 && !S.fotoNuove[vecchia] && S.elimina.indexOf(vecchia) < 0) S.elimina.push(vecchia);
           pd[k] = perc.replace("assets/lavori/", "");
           salvaBozza();
-        }).catch(function (e) { alert(e.message); }).then(function () { box.classList.remove("in-lavorazione"); disegnaPrimaDopo(l); });
+        }).catch(function (e) { alert(e.message); }).then(function () { box.classList.remove("in-lavorazione"); disegnaPrimaDopo(l); aggiornaLavoroAnteprima(l); });
       };
     });
   }
@@ -489,6 +582,17 @@
   // "sel" = dove si trova il testo nella pagina del sito (anteprima a fianco); "modo" = come si aggiorna:
   //   testo (predefinito), ultimo (solo l'ultimo pezzo di testo, es. h1 dopo la parola grande), grassetto (**…**),
   //   alt, img (src e srcset), sfondo (background-image), elenco (voci separate da ", " o " e "), punti (lista con grassetto)
+  // "parte": cosa mostra l'anteprima di quella sezione (il resto del sito resta nascosto)
+  var PARTI = {
+    apertura: { mostra: [".top", ".hero"] },
+    servizi: { mostra: ["#servizi"] },
+    lavori: { mostra: ["#lavori"] },
+    chi: { mostra: ["#chi"] },
+    zone: { mostra: ["#zone"], nascondi: ["#faq"] },
+    faq: { mostra: ["#zone"], nascondi: ["#zone > .wrap > .due-col:first-child"] },
+    contatti: { mostra: ["#contatti"] },
+    altro: { mostra: [".top", ".hero", ".barra-mobile"] },
+  };
   var SEZIONI = [
     { id: "apertura", nome: "Apertura", nota: "La prima schermata del sito", campi: [
       { f: T, p: "apertura.titoloEvidenza", l: "Titolo: prima parola (grande)", sel: ".hero h1 .h1-parola" },
@@ -569,7 +673,7 @@
   var anteprima = null; // iframe
   function docAnteprima() { try { return anteprima && anteprima.contentDocument && anteprima.contentDocument.readyState !== "loading" ? anteprima.contentDocument : null; } catch (e) { return null; } }
   function htmlAnteprima() {
-    return '<aside class="anteprima" id="anteprima"><div class="anteprima-barra"><span>Anteprima del sito</span><button type="button" class="link" id="anteprima-chiudi">Nascondi</button></div>' +
+    return '<aside class="anteprima" id="anteprima"><div class="anteprima-barra"><span>Anteprima di questa parte del sito</span><span><button type="button" class="link" id="anteprima-tutto">Mostra tutto il sito</button> · <button type="button" class="link" id="anteprima-chiudi">Nascondi</button></span></div>' +
       '<iframe src="/?anteprima" title="Anteprima del sito" id="anteprima-frame"></iframe></aside>';
   }
   function collegaAnteprima(sez) {
@@ -581,6 +685,7 @@
       var st = d.createElement("style");
       st.textContent = "[data-mc]{cursor:pointer}[data-mc]:hover{outline:2px dashed #93c7a1;outline-offset:3px}[data-rivela]{opacity:1!important;transform:none!important}.mc-evidenza{outline:3px solid #93c7a1!important;outline-offset:4px;border-radius:4px;transition:outline-color .3s}html{scroll-behavior:smooth}";
       d.head.appendChild(st);
+      soloLaParte(d, sez.id);
       // toccando un testo nel sito si apre il suo campo nel pannello (anche se è in un'altra sezione)
       d.addEventListener("click", function (e) {
         var trovato = campoDalSito(e.target);
@@ -593,8 +698,34 @@
       if (attivo && (attivo.dataset.campo || attivo.dataset.elenco)) mostraNellAnteprima(sez, attivo.dataset.campo || attivo.dataset.elenco, attivo.dataset.elenco ? +attivo.dataset.i : null);
       sez.campi.forEach(function (c, i) { aggiornaAnteprima(sez, String(i)); });
     });
+    var tutto = $("#anteprima-tutto");
+    if (tutto) tutto.onclick = function () {
+      var d = docAnteprima(); if (!d) return;
+      var intero = d.documentElement.classList.toggle("mc-tutto");
+      tutto.textContent = intero ? "Solo questa parte" : "Mostra tutto il sito";
+      $("#anteprima .anteprima-barra span").textContent = intero ? "Anteprima del sito" : "Anteprima di questa parte del sito";
+      if (ultimoEvidenziato) mostraNellAnteprima(sez, null);
+    };
     var chiudi = $("#anteprima-chiudi");
     if (chiudi) chiudi.onclick = function () { document.body.classList.toggle("senza-anteprima"); chiudi.textContent = document.body.classList.contains("senza-anteprima") ? "Mostra" : "Nascondi"; };
+  }
+  // nell'anteprima si vede solo la parte del sito che si sta modificando: niente da scorrere a vuoto
+  function soloLaParte(d, id) {
+    var parte = PARTI[id]; if (!parte) return;
+    var P = "html:not(.mc-tutto) ", m = parte.mostra;
+    var sezioni = m.filter(function (s) { return s !== ".top" && s !== ".barra-mobile"; });
+    var nascondi = [P + "main>section" + sezioni.map(function (s) { return ":not(" + s + ")"; }).join(""), P + "footer", P + ".su", P + ".skip"];
+    if (m.indexOf(".top") < 0) nascondi.push(P + ".top");
+    if (m.indexOf(".barra-mobile") < 0) nascondi.push(P + ".barra-mobile");
+    (parte.nascondi || []).forEach(function (s) { nascondi.push(P + s); });
+    var st = d.createElement("style");
+    st.textContent = nascondi.join(",") + "{display:none!important}" +
+      (m.indexOf(".barra-mobile") >= 0 ? P + ".barra-mobile{transform:none!important}" : "") +
+      // senza l'header sopra, l'apertura non deve più infilarsi sotto di lui
+      (m.indexOf(".top") < 0 ? P + ".hero{margin-top:0!important}" : "") +
+      P + "#zone{padding-top:48px!important}";
+    d.head.appendChild(st);
+    d.defaultView.scrollTo(0, 0);
   }
   function trovaNellAnteprima(sez, chiave) {
     var d = docAnteprima(); if (!d) return null;
@@ -697,11 +828,15 @@
   }
   var ultimoEvidenziato = null;
   function mostraNellAnteprima(sez, chiave, indice) {
+    if (chiave === null) { if (ultimoEvidenziato) { var u = ultimoEvidenziato; ultimoEvidenziato = null; u.classList.remove("mc-evidenza"); return mostraElemento(u); } return; }
     var r = trovaNellAnteprima(sez, chiave); if (!r) return;
     var el = r.el;
     if (r.tutti && indice != null) el = r.tutti[indice] || el;
     if (r.c && r.c.apri && r.voce) r.voce.open = true;
     if (!el) return;
+    mostraElemento(el);
+  }
+  function mostraElemento(el) {
     // elementi nascosti (es. pulsante "mostra altri"): si evidenzia il contenitore
     var bersaglio = el.offsetParent || el.getClientRects().length ? el : (el.parentElement || el);
     // la barra in basso del telefono nel sito compare solo dopo lo scroll: per i suoi testi la si mostra
@@ -709,7 +844,10 @@
     if (barraSito) barraSito.classList.add("visibile");
     if (ultimoEvidenziato) ultimoEvidenziato.classList.remove("mc-evidenza");
     bersaglio.classList.add("mc-evidenza"); ultimoEvidenziato = bersaglio;
-    bersaglio.scrollIntoView({ block: "center", behavior: "smooth" });
+    // si fa scorrere solo la pagina dentro l'anteprima: scrollIntoView sposterebbe anche il pannello intorno
+    var w = bersaglio.ownerDocument.defaultView, r = bersaglio.getBoundingClientRect();
+    var y = r.top + w.scrollY - (w.innerHeight - Math.min(r.height, w.innerHeight)) / 2;
+    if (Math.abs(r.top + r.height / 2 - w.innerHeight / 2) > 40) w.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
   }
 
   function schermataTesti() {

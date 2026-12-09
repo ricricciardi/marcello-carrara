@@ -7,13 +7,18 @@ body{margin:0;font-family:Manrope,system-ui,sans-serif;color:var(--testo);backgr
 button,input,select,textarea{font:inherit;color:inherit}
 .caricamento{padding:40px 20px;text-align:center;color:var(--testo-2)}
 
-/* barra in alto */
-.barra{position:sticky;top:0;z-index:10;background:var(--grey);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:12px}
+/* barra in alto: logo MC, titolo, link */
+.barra{position:sticky;top:0;z-index:10;background:var(--grey);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:12px;min-height:54px}
+.barra .logo{width:34px;height:auto;flex:none;display:block}
 .barra h1{font-size:17px;margin:0;font-weight:800;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.barra a,.barra button.link{color:#fff;text-decoration:none;background:none;border:0;padding:6px 0;font-weight:600;cursor:pointer}
-.schede{display:flex;background:var(--grey);padding:0 8px;gap:4px;position:sticky;top:calc(54px + env(safe-area-inset-top));z-index:9}
-.schede a{flex:1;text-align:center;color:rgba(255,255,255,.75);text-decoration:none;padding:10px 0 12px;font-weight:700;font-size:15px;border-bottom:3px solid transparent}
-.schede a.attiva{color:#fff;border-bottom-color:var(--sage)}
+.barra a,.barra button.link{color:#fff;text-decoration:none;background:none;border:0;padding:6px 0;font-weight:600;cursor:pointer;font-size:15px}
+.barra .indietro{font-size:22px;line-height:1;padding:4px 4px 4px 0}
+/* le due schede: pulsanti grandi, quella attiva in bianco */
+.schede{background:var(--grey);padding:4px 16px 14px;position:sticky;top:calc(54px + env(safe-area-inset-top));z-index:9}
+.schede-gruppo{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(0,0,0,.22);border-radius:12px;padding:5px;max-width:520px;margin:0 auto}
+.schede a{display:block;text-align:center;color:rgba(255,255,255,.82);text-decoration:none;padding:11px 0;font-weight:800;font-size:16px;border-radius:9px;transition:background .15s,color .15s}
+.schede a:hover{color:#fff;background:rgba(255,255,255,.08)}
+.schede a.attiva{background:#fff;color:var(--testo);box-shadow:0 1px 4px rgba(0,0,0,.2)}
 
 /* pubblicazione: barra fissa in basso quando ci sono modifiche */
 .pubblica{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--linea);padding:12px 16px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(0,0,0,.06);max-height:70vh;overflow:auto}
