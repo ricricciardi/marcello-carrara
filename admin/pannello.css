@@ -177,10 +177,20 @@ body.senza-anteprima .anteprima iframe{display:none}
 /* riepilogo delle modifiche e storico */
 .finestra.larga{width:min(94vw,640px)}
 .finestra.larga form{max-height:86vh;overflow:auto}
-.riepilogo h3{font-size:15px;margin:14px 0 6px;color:var(--testo)}
-.riepilogo h3:first-child{margin-top:0}
-.riepilogo ul{margin:0 0 6px;padding-left:20px;color:var(--testo-2);font-size:15px;line-height:1.45}
-.riepilogo li{margin:3px 0}
+.mod-gruppo{margin:0 0 18px}
+.mod-gruppo h3{font-size:17px;margin:0 0 8px;color:var(--testo);line-height:1.25}
+.mod-gruppo h3 small{display:block;font-size:13px;font-weight:500;color:var(--testo-2);margin-bottom:2px}
+.mod{border:1px solid var(--linea);border-radius:var(--r);padding:10px 12px;margin:0 0 8px;background:#fff}
+.mod-testa{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px}
+.mod-vai{color:var(--sage-premuto);font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap}
+.mod-vai::after{content:" ›"}
+.mod-nota{margin:4px 0 0!important;color:var(--testo-2);font-size:15px!important;line-height:1.4}
+.mod-confronto{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:8px 0 0;font-size:15px;line-height:1.4}
+.mod-confronto dt{color:var(--testo-2);font-size:13px;padding-top:2px}
+.mod-confronto dd{margin:0;color:var(--testo);overflow-wrap:anywhere}
+.mod-confronto i{color:var(--testo-2)}
+.mod-confronto del{background:#f6dcd6;color:#8a2f1f;text-decoration:line-through;border-radius:3px;padding:0 2px}
+.mod-confronto ins{background:#dcefe0;color:#245a33;text-decoration:none;font-weight:600;border-radius:3px;padding:0 2px}
 .riepilogo-nota{margin-top:14px!important;font-size:14px!important}
 .storico-voce{background:#fff;border:1px solid var(--linea);border-radius:var(--r);padding:14px 16px;margin:0 0 10px}
 .storico-voce.tecnica{opacity:.7}
@@ -189,3 +199,4 @@ body.senza-anteprima .anteprima iframe{display:none}
 .storico-testa::-webkit-details-marker{display:none}
 .storico-testa span{color:var(--testo-2);font-size:13px;white-space:nowrap}
 details.storico-voce[open] .storico-testa{margin-bottom:10px}
+.finestra-azioni .pericolo-testo{color:var(--rosso);border-color:var(--rosso)}

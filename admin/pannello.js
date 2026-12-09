@@ -38,9 +38,11 @@
         '<div class="finestra-azioni">' +
         (o.annulla === false ? "" : '<button value="no" class="btn secondario">' + esc(o.annulla || "Annulla") + '</button>') +
         '<button value="si" class="btn' + (o.pericolo ? " pericolo-pieno" : "") + '">' + esc(o.conferma || "OK") + '</button>' +
+        (o.terzo ? '<button value="terzo" class="btn secondario pericolo-testo">' + esc(o.terzo) + '</button>' : "") +
         '</div></form>';
       document.body.appendChild(d);
-      d.addEventListener("close", function () { var r = d.returnValue === "si"; d.remove(); ok(r); });
+      // con un terzo pulsante la risposta è "si", "no" o "terzo"; altrimenti vero/falso
+      d.addEventListener("close", function () { var v = d.returnValue; d.remove(); ok(o.terzo ? (v === "si" || v === "terzo" ? v : "no") : v === "si"); });
       d.addEventListener("click", function (e) { if (e.target === d) d.close("no"); }); // tocco fuori = annulla
       d.showModal();
       var principale = d.querySelector('button[value="' + (o.pericolo ? "no" : "si") + '"]') || d.querySelector("button");
@@ -299,86 +301,147 @@
   // ---------------------------------------------------------------- riepilogo delle modifiche
   // confronta la bozza con quello che è online e lo racconta a parole, sezione per sezione
   function breve(v) {
-    if (v == null || v === "") return "vuoto";
-    if (Array.isArray(v)) return v.length ? v.map(function (x) { return typeof x === "object" ? (x.nome || x.d || x.testo || x.valore || "…") : x; }).join(", ") : "vuoto";
+    if (v == null || v === "") return "";
+    if (Array.isArray(v)) return v.map(function (x) { return typeof x === "object" ? (x.nome || x.d || x.testo || x.valore || "…") : x; }).join(", ");
     if (typeof v === "boolean") return v ? "sì" : "no";
-    var s = String(senzaTodo(v)).replace(/\s+/g, " ").trim();
-    return s.length > 70 ? s.slice(0, 67) + "…" : (s || "vuoto");
+    return String(senzaTodo(v)).replace(/\s+/g, " ").trim();
   }
-  var NOMI_CAMPI_LAVORO = { titolo: "titolo", comune: "comune", provincia: "provincia", paese: "paese", anno: "anno", tipologia: "tipo di copertura", superficieMq: "superficie", durataGiorni: "durata", descrizione: "descrizione", materiali: "materiali" };
-  function riepilogo() {
-    var gruppi = []; // { titolo, righe: [] }
-    var aggiungi = function (titolo, riga) {
-      var g = gruppi.filter(function (x) { return x.titolo === titolo; })[0];
-      if (!g) { g = { titolo: titolo, righe: [] }; gruppi.push(g); }
-      g.righe.push(riga);
+  // dove due testi differiscono: la parola (o le parole) cambiate, con un po' di testo intorno
+  // restituisce { prima: [prima, cambiato, dopo], dopo: [prima, cambiato, dopo] }
+  function differenza(a, b) {
+    a = breve(a); b = breve(b);
+    var i = 0, n = Math.min(a.length, b.length);
+    while (i < n && a[i] === b[i]) i++;
+    var j = 0;
+    while (j < n - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
+    // si allarga fino a parole intere, così si legge la parola e non due lettere
+    while (i > 0 && /\S/.test(a[i - 1]) && (/\S/.test(a[i] || "") || /\S/.test(b[i] || ""))) i--;
+    while (j > 0 && /\S/.test(a[a.length - j]) && (/\S/.test(a[a.length - j - 1] || "") || /\S/.test(b[b.length - j - 1] || ""))) j--;
+    var CONTESTO = 40;
+    var taglia = function (s, fine, inizio) {
+      // fine: testo prima del cambio (si tengono gli ultimi caratteri); altrimenti testo dopo (i primi)
+      if (s.length <= CONTESTO) return s;
+      if (inizio) { var t = s.slice(0, CONTESTO); return t.replace(/\s+\S*$/, "") + " …"; }
+      var u = s.slice(-CONTESTO); return "… " + u.replace(/^\S*\s+/, "");
     };
+    var pre = taglia(a.slice(0, i), true, false), postA = taglia(a.slice(a.length - j), false, true), postB = taglia(b.slice(b.length - j), false, true);
+    return { prima: [pre, a.slice(i, a.length - j), postA], dopo: [pre, b.slice(i, b.length - j), postB], vuotoPrima: !a, vuotoDopo: !b };
+  }
+  var NOMI_CAMPI_LAVORO = { titolo: "Titolo", comune: "Comune", provincia: "Provincia", paese: "Paese", anno: "Anno", tipologia: "Tipo di copertura", superficieMq: "Superficie (m²)", durataGiorni: "Durata (giorni)", descrizione: "Descrizione", materiali: "Materiali" };
+
+  // il riepilogo: gruppi { sopra, titolo, voci: [{ etichetta, prima, dopo } oppure { etichetta, nota }, + dove andare] }
+  function riepilogo() {
+    var gruppi = [];
+    var gruppo = function (sopra, titolo) {
+      var g = gruppi.filter(function (x) { return x.sopra === sopra && x.titolo === titolo; })[0];
+      if (!g) { g = { sopra: sopra, titolo: titolo, voci: [] }; gruppi.push(g); }
+      return g;
+    };
+    var voce = function (g, v, dove) { if (dove) for (var k in dove) v[k] = dove[k]; g.voci.push(v); };
     var prima = {}; Object.keys(F).forEach(function (k) { prima[F[k]] = JSON.parse(S.orig[F[k]]); });
     var nomeServizio = function (id) { var s = S.dati[F.servizi].concat(prima[F.servizi]).filter(function (x) { return x.id === id; })[0]; return s ? s.nome : id; };
 
-    // lavori
+    // lavori: un gruppo per lavoro
     var L0 = prima[F.lavori], L1 = S.dati[F.lavori];
     var perSlug = function (L) { var m = {}; L.forEach(function (l) { m[l.slug] = l; }); return m; };
     var m0 = perSlug(L0), m1 = perSlug(L1);
     L1.forEach(function (l) {
-      var nome = "\u201c" + (senzaTodo(l.titolo) || "Lavoro senza titolo") + "\u201d";
-      var o = m0[l.slug];
-      if (!o) { aggiungi("Lavori", "Aggiunto " + nome + ((l.foto || []).length ? " con " + l.foto.length + (l.foto.length === 1 ? " foto" : " foto") : "") + (l.visibile === false ? " (spento)" : "")); return; }
-      var r = [];
-      if ((o.visibile !== false) !== (l.visibile !== false)) r.push(l.visibile === false ? "spento: non si vede più sul sito" : "riacceso: torna visibile sul sito");
+      var nome = senzaTodo(l.titolo) || "Lavoro senza titolo";
+      var o = m0[l.slug], vai = "lavoro/" + encodeURIComponent(l.slug);
+      if (!o) {
+        var nf = (l.foto || []).length;
+        return voce(gruppo("Nuovo lavoro", nome), { etichetta: "Aggiunto", nota: (nf ? nf + " foto" : "senza foto") + (l.visibile === false ? ", spento (non si vede sul sito)" : "") }, { vai: vai });
+      }
+      var g = null, G = function () { return g || (g = gruppo("Lavoro", nome)); };
+      if ((o.visibile !== false) !== (l.visibile !== false)) voce(G(), { etichetta: "Visibilità", nota: l.visibile === false ? "Spento: non si vede più sul sito" : "Riacceso: torna visibile sul sito" }, { vai: "lavori" });
       Object.keys(NOMI_CAMPI_LAVORO).forEach(function (k) {
-        if (JSON.stringify(o[k]) !== JSON.stringify(l[k])) r.push(NOMI_CAMPI_LAVORO[k] + ": " + breve(o[k]) + " → " + breve(l[k]));
+        if (JSON.stringify(o[k]) !== JSON.stringify(l[k])) voce(G(), { etichetta: NOMI_CAMPI_LAVORO[k], prima: breve(o[k]), dopo: breve(l[k]) }, { vai: vai, campo: CAMPO_DA_ANTEPRIMA[k] || "#c-" + k });
       });
       if (JSON.stringify(o.servizi) !== JSON.stringify(l.servizi)) {
         var piu = (l.servizi || []).filter(function (x) { return (o.servizi || []).indexOf(x) < 0; }).map(nomeServizio);
         var meno = (o.servizi || []).filter(function (x) { return (l.servizi || []).indexOf(x) < 0; }).map(nomeServizio);
-        if (piu.length) r.push("lavorazioni aggiunte: " + piu.join(", "));
-        if (meno.length) r.push("lavorazioni tolte: " + meno.join(", "));
+        voce(G(), { etichetta: "Lavorazioni", nota: [piu.length ? "aggiunte " + piu.join(", ") : "", meno.length ? "tolte " + meno.join(", ") : ""].filter(Boolean).join("; ") || "ordine cambiato" }, { vai: vai, campo: CAMPO_DA_ANTEPRIMA.servizi });
       }
       var f0 = (o.foto || []).map(function (f) { return f.file; }), f1 = (l.foto || []).map(function (f) { return f.file; });
       if (JSON.stringify(f0) !== JSON.stringify(f1)) {
         var nuove = f1.filter(function (x) { return f0.indexOf(x) < 0; }).length, tolte = f0.filter(function (x) { return f1.indexOf(x) < 0; }).length;
-        r.push("foto: " + [nuove ? nuove + " aggiunte" : "", tolte ? tolte + " tolte" : "", !nuove && !tolte ? "ordine cambiato" : ""].filter(Boolean).join(", ") + (f0[0] !== f1[0] ? " (nuova copertina)" : ""));
+        voce(G(), { etichetta: "Foto", nota: [nuove ? nuove + (nuove === 1 ? " aggiunta" : " aggiunte") : "", tolte ? tolte + (tolte === 1 ? " tolta" : " tolte") : "", !nuove && !tolte ? "ordine cambiato" : "", f0[0] !== f1[0] ? "nuova copertina" : ""].filter(Boolean).join(", ") }, { vai: vai, campo: CAMPO_DA_ANTEPRIMA.foto });
       }
-      if (JSON.stringify(o.primaDopo || null) !== JSON.stringify(l.primaDopo || null)) r.push(!l.primaDopo ? "prima e dopo tolto" : !o.primaDopo ? "prima e dopo aggiunto" : "foto del prima e dopo cambiate");
-      if (r.length) aggiungi("Lavori", nome + ": " + r.join("; "));
+      if (JSON.stringify(o.primaDopo || null) !== JSON.stringify(l.primaDopo || null)) voce(G(), { etichetta: "Prima e dopo", nota: !l.primaDopo ? "tolto" : !o.primaDopo ? "aggiunto" : "foto cambiate" }, { vai: vai, campo: CAMPO_DA_ANTEPRIMA.primaDopo });
     });
-    L0.forEach(function (o) { if (!m1[o.slug]) aggiungi("Lavori", "Eliminato \u201c" + (senzaTodo(o.titolo) || o.slug) + "\u201d"); });
+    L0.forEach(function (o) { if (!m1[o.slug]) voce(gruppo("Lavoro", senzaTodo(o.titolo) || o.slug), { etichetta: "Eliminato", nota: "non c'è più sul sito né nel pannello" }); });
     var ord0 = L0.map(function (l) { return l.slug; }).filter(function (s) { return m1[s]; }), ord1 = L1.map(function (l) { return l.slug; }).filter(function (s) { return m0[s]; });
-    if (JSON.stringify(ord0) !== JSON.stringify(ord1)) aggiungi("Lavori", "Ordine dei lavori cambiato (in evidenza ora: \u201c" + (senzaTodo(L1[0] && L1[0].titolo) || "—") + "\u201d)");
+    if (JSON.stringify(ord0) !== JSON.stringify(ord1)) voce(gruppo("Lavori", "Ordine"), { etichetta: "Ordine cambiato", nota: "in evidenza ora: " + (senzaTodo(L1[0] && L1[0].titolo) || "—") }, { vai: "lavori" });
 
-    // testi e foto, con i nomi dei campi del pannello
-    var visti = {};
+    // testi e foto: un gruppo per sezione, una voce per campo
     SEZIONI.forEach(function (sez) {
-      sez.campi.forEach(function (c) {
-        visti[c.f + "|" + c.p] = true;
+      sez.campi.forEach(function (c, ci) {
         var a = c.p ? leggi(prima[c.f], c.p) : prima[c.f], b = c.p ? leggi(S.dati[c.f], c.p) : S.dati[c.f];
         if (JSON.stringify(a) === JSON.stringify(b)) return;
-        var titolo = "Testi e foto › " + sez.nome;
-        if (c.t === "foto") return aggiungi(titolo, c.l + ": nuova foto");
+        var g = gruppo("Testi e foto", sez.nome), dove = { vai: "testi/" + sez.id, testiCampo: String(ci), sez: sez.id };
+        if (c.t === "foto") return voce(g, { etichetta: c.l, nota: "nuova foto" }, dove);
         if (c.t === "lista" || c.t === "elenco") {
           a = a || []; b = b || [];
           var chiave = function (x) { return typeof x === "object" ? (x.id || x.d || x.nome || x.testo || x.valore || JSON.stringify(x)) : x; };
           var ka = a.map(chiave), kb = b.map(chiave);
           var agg = b.filter(function (x, i) { return ka.indexOf(kb[i]) < 0; }), tol = a.filter(function (x, i) { return kb.indexOf(ka[i]) < 0; });
-          var parti = [];
-          if (agg.length) parti.push("aggiunte: " + breve(agg));
-          if (tol.length) parti.push("tolte: " + breve(tol));
           var mod = b.filter(function (x, i) { var k = ka.indexOf(kb[i]); return k >= 0 && JSON.stringify(a[k]) !== JSON.stringify(x); }).length;
+          var parti = [];
+          if (agg.length) parti.push((agg.length === 1 ? "aggiunta " : "aggiunte ") + breve(agg));
+          if (tol.length) parti.push((tol.length === 1 ? "tolta " : "tolte ") + breve(tol));
           if (mod) parti.push(mod + (mod === 1 ? " voce modificata" : " voci modificate"));
-          if (!parti.length) parti.push("ordine cambiato");
-          return aggiungi(titolo, c.l + ": " + parti.join("; "));
+          return voce(g, { etichetta: c.l, nota: parti.join("; ") || "ordine cambiato" }, dove);
         }
-        aggiungi(titolo, c.l + ": " + breve(a) + " → " + breve(b));
+        voce(g, { etichetta: c.l, prima: breve(a), dopo: breve(b) }, dove);
       });
     });
-    // cancellazione di foto non più usate
-    if (S.elimina.length) aggiungi("Foto", S.elimina.length + (S.elimina.length === 1 ? " foto non più usata viene cancellata" : " foto non più usate vengono cancellate"));
+    if (S.elimina.length) voce(gruppo("Foto", "Pulizia"), { etichetta: "Foto non più usate", nota: S.elimina.length + (S.elimina.length === 1 ? " viene cancellata" : " vengono cancellate") });
     return gruppi;
   }
+
+  // testo salvato su GitHub (e riletto dallo Storico): righe semplici, leggibili anche lì
   function riepilogoInTesto(gruppi) {
-    var n = gruppi.reduce(function (t, g) { return t + g.righe.length; }, 0);
-    return (n === 1 ? "1 modifica" : n + " modifiche") + "\n" + gruppi.map(function (g) { return g.titolo + "\n" + g.righe.map(function (r) { return "- " + r; }).join("\n"); }).join("\n\n");
+    var n = gruppi.reduce(function (t, g) { return t + g.voci.length; }, 0);
+    var riga = function (v) {
+      if (v.nota != null) return "- " + v.etichetta + " — " + v.nota;
+      var d = differenza(v.prima, v.dopo);
+      return "- " + v.etichetta + " — «" + d.prima.join("") + "» → «" + d.dopo.join("") + "»";
+    };
+    return (n === 1 ? "1 modifica" : n + " modifiche") + "\n" + gruppi.map(function (g) { return g.sopra + " › " + g.titolo + "\n" + g.voci.map(riga).join("\n"); }).join("\n\n");
+  }
+  function testoInRiepilogo(corpo) {
+    return corpo.split("\n\n").map(function (blocco) {
+      var r = blocco.split("\n"), t = r.shift(), k = t.indexOf(" › ");
+      return {
+        sopra: k > 0 ? t.slice(0, k) : "", titolo: k > 0 ? t.slice(k + 3) : t,
+        voci: r.map(function (x) {
+          x = x.replace(/^- /, "");
+          var m = x.match(/^(.*?) — «([\s\S]*)» → «([\s\S]*)»$/);
+          if (m) return { etichetta: m[1], prima: m[2], dopo: m[3] };
+          m = x.match(/^(.*?) — ([\s\S]*)$/);
+          return m ? { etichetta: m[1], nota: m[2] } : { etichetta: "", nota: x };
+        }),
+      };
+    });
+  }
+  // disegna il riepilogo; conLink: ogni voce ha "Modifica" che porta al campo
+  function riepilogoHtml(gruppi, conLink, punti) {
+    if (!gruppi.length) return "<p>Nessuna modifica nei contenuti.</p>";
+    var testo = function (parti, tag) { return esc(parti[0]) + (parti[1] ? "<" + tag + ">" + esc(parti[1]) + "</" + tag + ">" : "") + esc(parti[2]); };
+    return gruppi.map(function (g) {
+      return '<section class="mod-gruppo"><h3>' + (g.sopra ? '<small>' + esc(g.sopra) + '</small>' : "") + esc(g.titolo) + '</h3>' + g.voci.map(function (v) {
+        var link = "";
+        if (conLink && v.vai) { punti.push(v); link = '<a class="mod-vai" href="#' + v.vai + '" data-punto="' + (punti.length - 1) + '">Modifica</a>'; }
+        var corpo;
+        if (v.nota != null) corpo = '<p class="mod-nota">' + esc(v.nota) + '</p>';
+        else {
+          var d = differenza(v.prima, v.dopo);
+          corpo = '<dl class="mod-confronto"><dt>Prima</dt><dd>' + (d.vuotoPrima ? '<i>vuoto</i>' : testo(d.prima, "del")) + '</dd>' +
+            '<dt>Dopo</dt><dd>' + (d.vuotoDopo ? '<i>vuoto</i>' : testo(d.dopo, "ins")) + '</dd></dl>';
+        }
+        return '<div class="mod"><div class="mod-testa"><b>' + esc(v.etichetta) + '</b>' + link + '</div>' + corpo + '</div>';
+      }).join("") + '</section>';
+    }).join("");
   }
 
   // ogni problema porta con sé dove andare per sistemarlo: { testo, vai: hash, campo: selettore da evidenziare }
@@ -409,6 +472,20 @@
     return errori;
   }
 
+  // porta alla schermata giusta e, se c'è, evidenzia il campo: { vai: hash, campo: selettore nel lavoro, testiCampo + sez: campo dei testi }
+  function vaiAlPunto(er) {
+    if (er.testiCampo) campoDaAprire = { sez: er.sez || "servizi", chiave: er.testiCampo };
+    if (location.hash === "#" + er.vai) vai(); else location.hash = er.vai;
+    // nella scheda del lavoro: si scorre al campo e lo si evidenzia
+    if (er.campo) setTimeout(function () {
+      var el = $(er.campo, app); if (!el) return;
+      el.scrollIntoView({ block: "center", behavior: "smooth" });
+      var box = el.closest(".campo, .gruppo") || el;
+      box.classList.add("da-completare-evidenza"); setTimeout(function () { box.classList.remove("da-completare-evidenza"); }, 2500);
+      if (el.matches("input, textarea")) setTimeout(function () { el.focus({ preventScroll: true }); }, 300);
+    }, 150);
+  }
+
   function pubblica() {
     var errori = controlliPrimaDiPubblicare();
     if (errori.length) {
@@ -416,30 +493,31 @@
         '<ul class="da-sistemare">' + errori.map(function (er, i) { return '<li><a href="#' + er.vai + '" data-errore="' + i + '">' + esc(er.testo) + ' ›</a></li>'; }).join("") + '</ul>' };
       disegnaBarraPubblica();
       $$("[data-errore]").forEach(function (a) {
-        a.onclick = function (ev) {
-          ev.preventDefault();
-          var er = errori[+a.dataset.errore];
-          avvisoPubblica = null;
-          if (er.testiCampo) campoDaAprire = { sez: "servizi", chiave: er.testiCampo };
-          if (location.hash === "#" + er.vai) vai(); else location.hash = er.vai;
-          // nella scheda del lavoro: si scorre al campo mancante e lo si evidenzia
-          if (er.campo) setTimeout(function () {
-            var el = $(er.campo, app); if (!el) return;
-            el.scrollIntoView({ block: "center", behavior: "smooth" });
-            var box = el.closest(".campo, .gruppo") || el;
-            box.classList.add("da-completare-evidenza"); setTimeout(function () { box.classList.remove("da-completare-evidenza"); }, 2500);
-            if (el.matches("input, textarea")) setTimeout(function () { el.focus({ preventScroll: true }); }, 300);
-          }, 150);
-        };
+        a.onclick = function (ev) { ev.preventDefault(); avvisoPubblica = null; vaiAlPunto(errori[+a.dataset.errore]); };
       });
       return;
     }
-    var gruppi = riepilogo();
-    var html = gruppi.length ? gruppi.map(function (g) {
-      return '<h3>' + esc(g.titolo) + '</h3><ul>' + g.righe.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join("") + '</ul>';
-    }).join("") : "<p>Nessuna modifica nei contenuti.</p>";
-    finestra({ titolo: "Riepilogo delle modifiche", testo: '</p><div class="riepilogo">' + html + '</div><p class="riepilogo-nota">Controlla e poi pubblica: il sito si aggiorna in circa un minuto. Il riepilogo resta nello Storico.', conferma: "Pubblica", annulla: "Torna alle modifiche", largo: true })
-      .then(function (si) { if (si) inviaPubblicazione(riepilogoInTesto(gruppi)); });
+    var gruppi = riepilogo(), punti = [];
+    var html = riepilogoHtml(gruppi, true, punti);
+    // un link nel riepilogo chiude la finestra senza pubblicare e porta alla modifica
+    setTimeout(function () {
+      $$("dialog.finestra [data-punto]").forEach(function (a) {
+        a.onclick = function (ev) { ev.preventDefault(); var d = a.closest("dialog"); d.close("no"); vaiAlPunto(punti[+a.dataset.punto]); };
+      });
+    }, 0);
+    finestra({ titolo: "Riepilogo delle modifiche", testo: '</p><div class="riepilogo">' + html + '</div><p class="riepilogo-nota">Controlla e poi pubblica: il sito si aggiorna in circa un minuto. Il riepilogo resta nello Storico.', conferma: "Pubblica", annulla: "Torna alle modifiche", terzo: "Scarta le modifiche", largo: true })
+      .then(function (r) {
+        if (r === "si") return inviaPubblicazione(riepilogoInTesto(gruppi));
+        if (r === "terzo") conferma({ titolo: "Sei sicuro?", testo: "Tutte le modifiche non pubblicate verranno perse e il pannello torna com'è il sito adesso. Non si può annullare.", conferma: "Sì, scarta tutto", annulla: "No, tienile", pericolo: true })
+          .then(function (si) { if (si) scartaModifiche(); });
+      });
+  }
+  function scartaModifiche() {
+    Object.keys(F).forEach(function (k) { S.dati[F[k]] = JSON.parse(S.orig[F[k]]); });
+    S.elimina = []; S.nuovi = {};
+    cancellaBozza();
+    avvisoPubblica = { tipo: "ok", testo: "Modifiche scartate: il pannello è tornato com'è il sito adesso." };
+    disegnaBarraPubblica(); vai();
   }
   function inviaPubblicazione(messaggio) {
     var btn = $("#pubblica"); if (btn) { btn.disabled = true; btn.textContent = "Pubblico…"; }
@@ -491,10 +569,7 @@
           var corpo = righe.join("\n").trim();
           if (!v.pannello) return '<div class="storico-voce tecnica"><div class="storico-testa"><b>Aggiornamento tecnico del sito</b><span>' + esc(data(v.data)) + '</span></div><small>' + esc(titolo) + '</small></div>';
           return '<details class="storico-voce"><summary class="storico-testa"><b>' + esc(titolo) + '</b><span>' + esc(data(v.data)) + '</span></summary>' +
-            (corpo ? '<div class="riepilogo">' + corpo.split("\n\n").map(function (blocco) {
-              var r2 = blocco.split("\n"), t = r2.shift();
-              return '<h3>' + esc(t) + '</h3><ul>' + r2.map(function (x) { return '<li>' + esc(x.replace(/^- /, "")) + '</li>'; }).join("") + '</ul>';
-            }).join("") + '</div>' : "") + '</details>';
+            (corpo ? '<div class="riepilogo">' + riepilogoHtml(testoInRiepilogo(corpo), false) + '</div>' : "") + '</details>';
         }).join("");
     }).catch(function () { var main = $("main.contenuto"); if (main) main.innerHTML = '<div class="avviso errore"><p>Connessione assente: lo storico non si può caricare.</p></div>'; });
   }
