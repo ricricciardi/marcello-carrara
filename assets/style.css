@@ -205,7 +205,7 @@ a.l:hover{color:var(--sage-scuro);text-decoration:underline}
 .due-col{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:48px 64px}
 @media (max-width:860px){.due-col{grid-template-columns:1fr}}
 .zone-testo{font-size:clamp(20px,2vw,26px);line-height:1.35;font-weight:700;letter-spacing:-.01em;margin:0}
-.zone-testo span{font-weight:400;color:var(--testo-2)}
+.zone-testo .z-ch-t{font-weight:400;color:var(--testo-2)}
 .province{color:var(--testo-2);font-size:16px;margin:24px 0 0}
 .faq{border-top:2px solid var(--grey)}
 details{border-bottom:1px solid var(--linea);padding:20px 0}

@@ -486,77 +486,170 @@
   // Ogni sezione elenca i suoi campi: file, percorso nel file, etichetta, tipo.
   // tipi: testo, area, si (sì/no), elenco (righe di testo), lista (voci con sottocampi), foto
   var T = F.testi, C = F.config;
+  // "sel" = dove si trova il testo nella pagina del sito (anteprima a fianco); "modo" = come si aggiorna:
+  //   testo (predefinito), ultimo (solo l'ultimo pezzo di testo, es. h1 dopo la parola grande), grassetto (**…**),
+  //   alt, img (src e srcset), sfondo (background-image), elenco (voci separate da ", " o " e "), punti (lista con grassetto)
   var SEZIONI = [
     { id: "apertura", nome: "Apertura", nota: "La prima schermata del sito", campi: [
-      { f: T, p: "apertura.titoloEvidenza", l: "Titolo: prima parola (grande)" },
-      { f: T, p: "apertura.titoloResto", l: "Titolo: il resto" },
-      { f: T, p: "apertura.testo", l: "Testo", t: "area" },
-      { f: T, p: "apertura.pulsantePrincipale", l: "Pulsante verde" },
-      { f: T, p: "apertura.pulsanteSecondario", l: "Pulsante con il bordo" },
-      { f: T, p: "apertura.punti", l: "Punti sotto i pulsanti", t: "lista", voce: { testo: "" }, sotto: [{ p: "testo", l: "Testo" }, { p: "evidenza", l: "In grassetto", t: "si" }] },
-      { f: T, p: "apertura.foto", l: "Foto di sfondo", t: "foto", rel: "assets/", cartella: "assets/foto/", nome: "apertura", misure: [{ larghezza: 2000 }], nota: "Meglio una foto orizzontale e scura: il testo bianco ci va sopra." },
+      { f: T, p: "apertura.titoloEvidenza", l: "Titolo: prima parola (grande)", sel: ".hero h1 .h1-parola" },
+      { f: T, p: "apertura.titoloResto", l: "Titolo: il resto", sel: ".hero h1", modo: "ultimo" },
+      { f: T, p: "apertura.testo", l: "Testo", t: "area", sel: ".hero .lead" },
+      { f: T, p: "apertura.pulsantePrincipale", l: "Pulsante verde", sel: ".hero .cta .btn:not(.contorno)" },
+      { f: T, p: "apertura.pulsanteSecondario", l: "Pulsante con il bordo", sel: ".hero .cta .btn.contorno" },
+      { f: T, p: "apertura.punti", l: "Punti sotto i pulsanti", t: "lista", voce: { testo: "" }, sel: ".hero .fatti li", modo: "punti", sotto: [{ p: "testo", l: "Testo" }, { p: "evidenza", l: "In grassetto", t: "si" }] },
+      { f: T, p: "apertura.foto", l: "Foto di sfondo", t: "foto", rel: "assets/", cartella: "assets/foto/", nome: "apertura", misure: [{ larghezza: 2000 }], nota: "Meglio una foto orizzontale e scura: il testo bianco ci va sopra.", sel: ".hero-bg", modo: "sfondo" },
     ] },
     { id: "servizi", nome: "Servizi", nota: "Titolo, tre riquadri con foto, strati del tetto, elenco dei servizi", campi: [
-      { f: T, p: "servizi.titolo", l: "Titolo della sezione" },
-      { f: T, p: "servizi.testo", l: "Testo", t: "area" },
-      { f: T, p: "servizi.ambiti", l: "I tre riquadri con foto", t: "lista", fissa: true, sotto: [
-        { p: "titolo", l: "Titolo" }, { p: "testo", l: "Testo", t: "area" },
-        { p: "foto", l: "Foto", t: "foto", rel: "assets/", cartella: "assets/foto/", nome: "ambito", misure: [{ larghezza: 1800 }, { larghezza: 900, suffisso: "-900" }] },
-        { p: "alt", l: "Cosa si vede nella foto (per Google e per chi non vede)" }] },
-      { f: T, p: "servizi.notaImmagini", l: "Nota sotto le foto", nota: "Se le foto sono vere, puoi cancellare \"Immagini illustrative.\"" },
-      { f: T, p: "servizi.stratiTitolo", l: "Strati del tetto: titolo" },
-      { f: T, p: "servizi.stratiTesto", l: "Strati del tetto: testo", t: "area" },
-      { f: T, p: "servizi.strati", l: "Nomi degli strati, dall'alto in basso", t: "elenco", fissa: true },
-      { f: F.servizi, p: "", l: "Elenco dei servizi", t: "lista", fissa: true, sotto: [{ p: "nome", l: "Nome" }, { p: "breve", l: "Riga breve (sul sito)" }, { p: "testo", l: "Descrizione completa (per Google e motori AI)", t: "area" }] },
+      { f: T, p: "servizi.titolo", l: "Titolo della sezione", sel: "#servizi .testata h2" },
+      { f: T, p: "servizi.testo", l: "Testo", t: "area", sel: "#servizi .testata p" },
+      { f: T, p: "servizi.ambiti", l: "I tre riquadri con foto", t: "lista", fissa: true, sel: "#servizi .ambito", sotto: [
+        { p: "titolo", l: "Titolo", sel: "h3" }, { p: "testo", l: "Testo", t: "area", sel: "p" },
+        { p: "foto", l: "Foto", t: "foto", rel: "assets/", cartella: "assets/foto/", nome: "ambito", misure: [{ larghezza: 1800 }, { larghezza: 900, suffisso: "-900" }], sel: "img", modo: "img" },
+        { p: "alt", l: "Cosa si vede nella foto (per Google e per chi non vede)", sel: "img", modo: "alt" }] },
+      { f: T, p: "servizi.notaImmagini", l: "Nota sotto le foto", nota: "Se le foto sono vere, puoi cancellare \"Immagini illustrative.\"", sel: "#servizi .nota-img" },
+      { f: T, p: "servizi.stratiTitolo", l: "Strati del tetto: titolo", sel: "#servizi .strati-blocco h3" },
+      { f: T, p: "servizi.stratiTesto", l: "Strati del tetto: testo", t: "area", sel: "#servizi .strati-blocco > div > p" },
+      { f: T, p: "servizi.strati", l: "Nomi degli strati, dall'alto in basso", t: "elenco", fissa: true, sel: "#servizi .sezione .l" },
+      { f: F.servizi, p: "", l: "Elenco dei servizi", t: "lista", fissa: true, sel: "#servizi .elenco-servizi li", sotto: [{ p: "nome", l: "Nome", sel: "h4" }, { p: "breve", l: "Riga breve (sul sito)", sel: "p" }, { p: "testo", l: "Descrizione completa (per Google e motori AI: non si vede sulla pagina)", t: "area" }] },
     ] },
     { id: "lavori", nome: "Sezione lavori", nota: "Titolo e scritte della sezione (i lavori si gestiscono nella scheda Lavori)", campi: [
-      { f: T, p: "lavori.titolo", l: "Titolo" },
-      { f: T, p: "lavori.primaDopoTesto", l: "Testo accanto al prima/dopo", t: "area" },
-      { f: T, p: "lavori.primaDopoLink", l: "Link accanto al prima/dopo" },
-      { f: T, p: "lavori.mostraAltri", l: "Pulsante \"mostra altri\"" },
+      { f: T, p: "lavori.titolo", l: "Titolo", sel: "#lavori .testata h2" },
+      { f: T, p: "lavori.primaDopoTesto", l: "Testo accanto al prima/dopo", t: "area", sel: "#lavori .pd-t" },
+      { f: T, p: "lavori.primaDopoLink", l: "Link accanto al prima/dopo", sel: "#lavori .pd-testo a" },
+      { f: T, p: "lavori.mostraAltri", l: "Pulsante \"mostra altri\"", sel: "#lavori [data-mostra-altri]" },
     ] },
     { id: "chi", nome: "Il mio lavoro", nota: "Chi sei, la tua foto e i numeri", campi: [
-      { f: F.chi, p: "titolo", l: "Titolo" },
-      { f: F.chi, p: "paragrafi", l: "Paragrafi", t: "elenco", area: true, nota: "Per il grassetto scrivi **così**." },
-      { f: F.chi, p: "fatti", l: "Numeri", t: "lista", voce: { valore: "", etichetta: "" }, sotto: [{ p: "valore", l: "Numero (es. 15)" }, { p: "etichetta", l: "Cosa indica (es. anni sulle coperture)" }] },
-      { f: F.chi, p: "foto", l: "Foto", t: "foto", rel: "assets/", cartella: "assets/foto/", nome: "marcello", misure: [{ larghezza: 1200 }, { larghezza: 700, suffisso: "-700" }], nota: "Sul sito si vede in un cerchio: meglio una foto verticale." },
-      { f: F.chi, p: "fotoAlt", l: "Cosa si vede nella foto" },
+      { f: F.chi, p: "titolo", l: "Titolo", sel: "#chi h2" },
+      { f: F.chi, p: "paragrafi", l: "Paragrafi", t: "elenco", area: true, nota: "Per il grassetto scrivi **così**.", sel: "#chi .chi > div > p", modo: "grassetto" },
+      { f: F.chi, p: "fatti", l: "Numeri", t: "lista", voce: { valore: "", etichetta: "" }, sel: "#chi .chi-fatti > div", sotto: [{ p: "valore", l: "Numero (es. 15)", sel: "dt" }, { p: "etichetta", l: "Cosa indica (es. anni sulle coperture)", sel: "dd" }] },
+      { f: F.chi, p: "foto", l: "Foto", t: "foto", rel: "assets/", cartella: "assets/foto/", nome: "marcello", misure: [{ larghezza: 1200 }, { larghezza: 700, suffisso: "-700" }], nota: "Sul sito si vede in un cerchio: meglio una foto verticale.", sel: "#chi .chi-foto img", modo: "img" },
+      { f: F.chi, p: "fotoAlt", l: "Cosa si vede nella foto", sel: "#chi .chi-foto img", modo: "alt" },
     ] },
     { id: "zone", nome: "Zone", nota: "Regioni, cantoni e province", campi: [
-      { f: T, p: "zone.titolo", l: "Titolo" },
-      { f: C, p: "zone.italia", l: "Regioni in Italia", t: "elenco" },
-      { f: C, p: "zone.svizzera", l: "Cantoni in Svizzera", t: "elenco" },
-      { f: T, p: "zone.base", l: "Frase sulla sede", t: "area" },
-      { f: T, p: "zone.province", l: "Frase prima delle province" },
-      { f: C, p: "province", l: "Province dove lavori più spesso", t: "elenco" },
+      { f: T, p: "zone.titolo", l: "Titolo", sel: "#zone .due-col:first-child h2" },
+      { f: C, p: "zone.italia", l: "Regioni in Italia", t: "elenco", sel: "#zone .z-it", modo: "elenco" },
+      { f: C, p: "zone.svizzera", l: "Cantoni in Svizzera", t: "elenco", sel: "#zone .z-ch", modo: "elenco", congiunzione: " e " },
+      { f: T, p: "zone.base", l: "Frase sulla sede", t: "area", sel: "#zone .z-base" },
+      { f: T, p: "zone.province", l: "Frase prima delle province", sel: "#zone .z-prov-t" },
+      { f: C, p: "province", l: "Province dove lavori più spesso", t: "elenco", sel: "#zone .z-prov", modo: "elenco" },
     ] },
     { id: "faq", nome: "Domande frequenti", nota: "Aggiungi, correggi o togli domande", campi: [
-      { f: T, p: "faq.titolo", l: "Titolo" },
-      { f: F.faq, p: "", l: "Domande", t: "lista", voce: { d: "", r: "" }, sotto: [{ p: "d", l: "Domanda" }, { p: "r", l: "Risposta", t: "area" }] },
+      { f: T, p: "faq.titolo", l: "Titolo", sel: "#faq h2" },
+      { f: F.faq, p: "", l: "Domande", t: "lista", voce: { d: "", r: "" }, sel: "#faq details", sotto: [{ p: "d", l: "Domanda", sel: "summary" }, { p: "r", l: "Risposta", t: "area", sel: "p", apri: true }] },
     ] },
     { id: "contatti", nome: "Contatti", nota: "Telefono, email, modulo", campi: [
-      { f: C, p: "telefono", l: "Telefono (come si legge)", tipoInput: "tel" },
-      { f: C, p: "whatsapp", l: "Numero WhatsApp (solo cifre, con 39 davanti)", tipoInput: "tel" },
-      { f: C, p: "email", l: "Email", tipoInput: "email" },
-      { f: T, p: "contatti.titolo", l: "Titolo" },
-      { f: T, p: "contatti.testo", l: "Testo", t: "area" },
-      { f: T, p: "contatti.chiamare", l: "Titolo sopra il telefono" },
-      { f: T, p: "contatti.invia", l: "Pulsante del modulo" },
-      { f: T, p: "messaggioWhatsapp", l: "Messaggio già scritto su WhatsApp", t: "area" },
+      { f: C, p: "telefono", l: "Telefono (come si legge)", tipoInput: "tel", sel: "#contatti .recapiti .tel" },
+      { f: C, p: "whatsapp", l: "Numero WhatsApp (solo cifre, con 39 davanti)", tipoInput: "tel", sel: "#contatti .recapiti ul li:first-child a", modo: "nessuno" },
+      { f: C, p: "email", l: "Email", tipoInput: "email", sel: "#contatti .recapiti a[href^='mailto']" },
+      { f: T, p: "contatti.titolo", l: "Titolo", sel: "#contatti .testata h2" },
+      { f: T, p: "contatti.testo", l: "Testo", t: "area", sel: "#contatti .testata p" },
+      { f: T, p: "contatti.chiamare", l: "Titolo sopra il telefono", sel: "#contatti .recapiti h3" },
+      { f: T, p: "contatti.invia", l: "Pulsante del modulo", sel: "#modulo button[type=submit]" },
+      { f: T, p: "messaggioWhatsapp", l: "Messaggio già scritto su WhatsApp", t: "area", nota: "Non si vede sulla pagina: è il testo che compare quando si apre WhatsApp." },
     ] },
     { id: "altro", nome: "Altri testi", nota: "Menu, barra in basso, titolo su Google", campi: [
-      { f: T, p: "header.sottotitolo", l: "Scritta sotto il nome, in alto" },
-      { f: T, p: "header.pulsante", l: "Pulsante in alto" },
-      { f: T, p: "header.menu.servizi", l: "Menu: Servizi" }, { f: T, p: "header.menu.lavori", l: "Menu: Lavori" },
-      { f: T, p: "header.menu.chi", l: "Menu: Il mio lavoro" }, { f: T, p: "header.menu.zone", l: "Menu: Zone" },
-      { f: T, p: "header.menu.contatti", l: "Menu: Contatti" },
-      { f: T, p: "barraMobile.whatsapp", l: "Barra in basso (telefono): WhatsApp" },
-      { f: T, p: "barraMobile.preventivo", l: "Barra in basso (telefono): preventivo" },
-      { f: T, p: "schedaLavoro.pulsante", l: "Pulsante in fondo a ogni lavoro" },
-      { f: T, p: "seo.titolo", l: "Titolo su Google", nota: "Massimo 60 caratteri: oltre, Google lo taglia." },
-      { f: T, p: "seo.descrizione", l: "Descrizione su Google", t: "area", nota: "Massimo 155 caratteri." },
+      { f: T, p: "header.sottotitolo", l: "Scritta sotto il nome, in alto", sel: ".top .brand small" },
+      { f: T, p: "header.pulsante", l: "Pulsante in alto", sel: ".top .azioni-top .btn" },
+      { f: T, p: "header.menu.servizi", l: "Menu: Servizi", sel: ".top .nav a[href='/#servizi']" },
+      { f: T, p: "header.menu.lavori", l: "Menu: Lavori", sel: ".top .nav a[href='/#lavori']" },
+      { f: T, p: "header.menu.chi", l: "Menu: Il mio lavoro", sel: ".top .nav a[href='/#chi']" },
+      { f: T, p: "header.menu.zone", l: "Menu: Zone", sel: ".top .nav a[href='/#zone']" },
+      { f: T, p: "header.menu.contatti", l: "Menu: Contatti", sel: ".top .nav a[href='/#contatti']" },
+      { f: T, p: "barraMobile.whatsapp", l: "Barra in basso (telefono): WhatsApp", sel: ".barra-mobile .wa", modo: "ultimo" },
+      { f: T, p: "barraMobile.preventivo", l: "Barra in basso (telefono): preventivo", sel: ".barra-mobile .prev" },
+      { f: T, p: "schedaLavoro.pulsante", l: "Pulsante in fondo a ogni lavoro", nota: "Si vede nelle pagine dei singoli lavori." },
+      { f: T, p: "seo.titolo", l: "Titolo su Google", nota: "Massimo 60 caratteri: oltre, Google lo taglia. Non si vede sulla pagina." },
+      { f: T, p: "seo.descrizione", l: "Descrizione su Google", t: "area", nota: "Massimo 155 caratteri. Non si vede sulla pagina." },
     ] },
   ];
+
+  // ---------------------------------------------------------------- ANTEPRIMA: il sito vero a fianco
+  // La pagina del sito è caricata in un riquadro (stesso indirizzo, quindi il pannello può toccarne il
+  // contenuto): ogni modifica si vede subito, e toccando un campo la pagina scorre fino al punto e lo evidenzia.
+  var anteprima = null; // iframe
+  function docAnteprima() { try { return anteprima && anteprima.contentDocument && anteprima.contentDocument.readyState !== "loading" ? anteprima.contentDocument : null; } catch (e) { return null; } }
+  function htmlAnteprima() {
+    return '<aside class="anteprima" id="anteprima"><div class="anteprima-barra"><span>Anteprima del sito</span><button type="button" class="link" id="anteprima-chiudi">Nascondi</button></div>' +
+      '<iframe src="/?anteprima" title="Anteprima del sito" id="anteprima-frame"></iframe></aside>';
+  }
+  function collegaAnteprima(sez) {
+    anteprima = $("#anteprima-frame");
+    if (!anteprima) return;
+    anteprima.addEventListener("load", function () {
+      var d = docAnteprima(); if (!d) return;
+      // nell'anteprima tutto è già visibile (niente comparse allo scroll) e i link non portano via
+      var st = d.createElement("style");
+      st.textContent = "[data-rivela]{opacity:1!important;transform:none!important}.mc-evidenza{outline:3px solid #93c7a1!important;outline-offset:4px;border-radius:4px;transition:outline-color .3s}html{scroll-behavior:smooth}";
+      d.head.appendChild(st);
+      d.addEventListener("click", function (e) { if (e.target.closest("a")) e.preventDefault(); }, true);
+      sez.campi.forEach(function (c, i) { aggiornaAnteprima(sez, String(i)); });
+    });
+    var chiudi = $("#anteprima-chiudi");
+    if (chiudi) chiudi.onclick = function () { document.body.classList.toggle("senza-anteprima"); chiudi.textContent = document.body.classList.contains("senza-anteprima") ? "Mostra" : "Nascondi"; };
+  }
+  function trovaNellAnteprima(sez, chiave) {
+    var d = docAnteprima(); if (!d) return null;
+    var parti = chiave.split("|"), c = sez.campi[+parti[0]];
+    if (!c || !c.sel) return null;
+    if (parti.length === 1) return { c: c, el: d.querySelector(c.sel), tutti: d.querySelectorAll(c.sel) };
+    var voce = d.querySelectorAll(c.sel)[+parti[1]];
+    var sub = c.sotto.filter(function (s) { return s.p === parti[2]; })[0];
+    if (!voce || !sub) return { c: sub, el: voce || null };
+    return { c: sub, el: sub.sel ? voce.querySelector(sub.sel) : voce, voce: voce };
+  }
+  function srcRel(c, v) { return v && !isTodo(v) ? srcFoto(c.rel + v) : ""; }
+  function scriviNelSito(c, el, v) {
+    if (!el || !c || c.modo === "nessuno") return;
+    var testo = senzaTodo(v);
+    var modo = c.modo || (c.t === "foto" ? "img" : "testo");
+    if (modo === "testo") el.textContent = testo;
+    else if (modo === "ultimo") { var n = el.lastChild; if (n && n.nodeType === 3) n.textContent = " " + testo; else el.appendChild(el.ownerDocument.createTextNode(" " + testo)); }
+    else if (modo === "grassetto") el.innerHTML = esc(testo).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+    else if (modo === "alt") el.setAttribute("alt", testo);
+    else if (modo === "img") { var s = srcRel(c, v); if (s) { el.src = s; el.removeAttribute("srcset"); } }
+    else if (modo === "sfondo") { var s2 = srcRel(c, v); if (s2) el.style.backgroundImage = "url('" + s2 + "')"; }
+  }
+  // porta la pagina del sito allo stato della bozza per un campo (e per le liste: stesso numero di voci)
+  function aggiornaAnteprima(sez, chiave) {
+    var d = docAnteprima(); if (!d) return;
+    var parti = chiave.split("|"), c = sez.campi[+parti[0]];
+    if (!c || !c.sel) return;
+    var v = valore(c.f, c.p);
+    if (parti.length > 1) { var r = trovaNellAnteprima(sez, chiave); if (r) scriviNelSito(r.c, r.el, v[+parti[1]][parti[2]]); return; }
+    if (c.t === "elenco" && c.modo === "elenco") {
+      var el = d.querySelector(c.sel); if (el) el.textContent = (v || []).map(senzaTodo).join(c.congiunzione ? ", " : ", ").replace(/, ([^,]*)$/, c.congiunzione ? c.congiunzione + "$1" : ", $1");
+      return;
+    }
+    if (c.t === "elenco" || c.t === "lista") {
+      var nodi = Array.prototype.slice.call(d.querySelectorAll(c.sel)), arr = v || [];
+      // stesso numero di voci: si clona l'ultima o si tolgono quelle in più
+      while (nodi.length < arr.length && nodi.length) { var nuovo = nodi[nodi.length - 1].cloneNode(true); nuovo.classList.remove("mc-evidenza"); nodi[nodi.length - 1].after(nuovo); nodi.push(nuovo); }
+      while (nodi.length > arr.length) nodi.pop().remove();
+      arr.forEach(function (x, i) {
+        if (c.t === "elenco") return scriviNelSito(c, nodi[i], x);
+        if (c.modo === "punti") { nodi[i].innerHTML = x.evidenza ? "<b>" + esc(senzaTodo(x.testo)) + "</b>" : esc(senzaTodo(x.testo)); return; }
+        c.sotto.forEach(function (s) { if (s.sel !== undefined) scriviNelSito(s, s.sel ? nodi[i].querySelector(s.sel) : nodi[i], x[s.p]); });
+      });
+      return;
+    }
+    scriviNelSito(c, d.querySelector(c.sel), v);
+  }
+  var ultimoEvidenziato = null;
+  function mostraNellAnteprima(sez, chiave, indice) {
+    var r = trovaNellAnteprima(sez, chiave); if (!r) return;
+    var el = r.el;
+    if (r.tutti && indice != null) el = r.tutti[indice] || el;
+    if (r.c && r.c.apri && r.voce) r.voce.open = true;
+    if (!el) return;
+    // elementi nascosti (es. pulsante "mostra altri"): si evidenzia il contenitore
+    var bersaglio = el.offsetParent || el.getClientRects().length ? el : (el.parentElement || el);
+    // la barra in basso del telefono nel sito compare solo dopo lo scroll: per i suoi testi la si mostra
+    var barraSito = bersaglio.closest && bersaglio.closest(".barra-mobile");
+    if (barraSito) barraSito.classList.add("visibile");
+    if (ultimoEvidenziato) ultimoEvidenziato.classList.remove("mc-evidenza");
+    bersaglio.classList.add("mc-evidenza"); ultimoEvidenziato = bersaglio;
+    bersaglio.scrollIntoView({ block: "center", behavior: "smooth" });
+  }
 
   function schermataTesti() {
     pagina(barra("Pannello") + schede("testi") + '<main class="contenuto"><div class="sezioni">' +
@@ -599,15 +692,25 @@
     return '<div class="campo"><label for="' + id + '">' + etichetta + '</label><input id="' + id + '" type="' + (c.tipoInput || "text") + '" data-campo="' + chiave + '" value="' + esc(senzaTodo(v)) + '">' + nota + '</div>';
   }
 
+  var mantieniScroll = null; // dopo un cambio di struttura (voce aggiunta, foto) si resta allo stesso punto
   function schermataSezione(id) {
     var sez = SEZIONI.filter(function (s) { return s.id === id; })[0];
     if (!sez) { location.hash = "testi"; return; }
     progressivo = 0;
     // chiave di un campo: "indice del campo" oppure "indice|voce|sottocampo"
-    var html = barra(sez.nome, "#testi") + '<main class="contenuto"><div class="gruppo">' +
+    var scroll = mantieniScroll === id ? window.scrollY : 0;
+    var html = barra(sez.nome, "#testi") + '<div class="divisa">' + htmlAnteprima() + '<main class="contenuto editor"><div class="gruppo">' +
       sez.campi.map(function (c, i) { return htmlCampo(c, valore(c.f, c.p), String(i)); }).join("") +
-      '</div><a class="btn secondario largo" href="#testi">Fatto</a></main>';
+      '</div><a class="btn secondario largo" href="#testi">Fatto</a></main></div>';
     pagina(html);
+    if (scroll) window.scrollTo(0, scroll);
+    mantieniScroll = null;
+    collegaAnteprima(sez);
+    // toccando un campo, la pagina del sito va a quel punto e lo evidenzia
+    $$("[data-campo], [data-elenco]", app).forEach(function (el) {
+      var chiave = el.dataset.campo || el.dataset.elenco;
+      el.addEventListener("focus", function () { mostraNellAnteprima(sez, chiave, el.dataset.elenco ? +el.dataset.i : null); });
+    });
 
     // risolve una chiave nel campo descritto e nel punto dove si scrive
     var risolvi = function (chiave) {
@@ -623,22 +726,24 @@
           var file = el.files[0]; if (!file) return;
           var box = el.closest(".campo"); box.classList.add("in-lavorazione");
           caricaFoto(file, r.c.cartella, r.nomeFoto || r.c.nome, r.c.misure).then(function (perc) {
-            r.set(perc.replace(r.c.rel, "")); salvaBozza(); schermataSezione(id);
+            r.set(perc.replace(r.c.rel, "")); salvaBozza(); mantieniScroll = id; schermataSezione(id);
           }).catch(function (e) { alert(e.message); box.classList.remove("in-lavorazione"); });
         };
         return;
       }
       el.addEventListener(el.type === "checkbox" ? "change" : "input", function () {
         r.set(el.type === "checkbox" ? el.checked : el.value); salvaBozza();
+        var k = el.dataset.campo, base = k.split("|")[0];
+        aggiornaAnteprima(sez, sez.campi[+base].modo === "punti" ? base : k);
       });
     });
     $$("[data-elenco]", app).forEach(function (el) {
       var r = risolvi(el.dataset.elenco);
-      el.addEventListener("input", function () { var a = r.get(); a[+el.dataset.i] = el.value; salvaBozza(); });
+      el.addEventListener("input", function () { var a = r.get(); a[+el.dataset.i] = el.value; salvaBozza(); aggiornaAnteprima(sez, el.dataset.elenco); });
     });
     var lista = function (attr, fn) {
       $$("[" + attr + "]", app).forEach(function (b) {
-        b.onclick = function () { var r = risolvi(b.getAttribute(attr)); fn(r, +b.dataset.i); salvaBozza(); schermataSezione(id); };
+        b.onclick = function () { var r = risolvi(b.getAttribute(attr)); fn(r, +b.dataset.i); salvaBozza(); mantieniScroll = id; schermataSezione(id); };
       });
     };
     lista("data-l-su", function (r, i) { sposta(r.get(), i, -1); });

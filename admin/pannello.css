@@ -107,3 +107,20 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 .vuoto{color:var(--testo-2);text-align:center;padding:24px 0}
 .piede-editor{display:grid;gap:10px;margin-top:24px}
+
+/* testi con anteprima del sito: affiancata sul computer, in alto sul telefono */
+.divisa{display:block}
+.anteprima{position:sticky;top:calc(54px + env(safe-area-inset-top));z-index:8;background:#fff;border-bottom:1px solid var(--linea)}
+.anteprima-barra{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;font-size:13px;font-weight:700;color:var(--testo-2);background:#ecece7}
+.anteprima-barra .link{background:none;border:0;color:var(--testo);font-weight:700;cursor:pointer;padding:4px 0}
+.anteprima iframe{display:block;width:100%;height:38vh;border:0;background:#fff}
+body.senza-anteprima .anteprima iframe{display:none}
+@media (min-width:1000px){
+  .divisa{display:grid;grid-template-columns:minmax(380px,460px) 1fr;align-items:start}
+  .divisa .editor{grid-column:1;grid-row:1;max-width:none;margin:0;padding-bottom:160px}
+  .anteprima{grid-column:2;grid-row:1;height:calc(100vh - 54px - env(safe-area-inset-top));border-bottom:0;border-left:1px solid var(--linea)}
+  .anteprima iframe{height:calc(100% - 33px)}
+  body.senza-anteprima .divisa{grid-template-columns:minmax(380px,720px) 0}
+}
+
+.campo>label.interruttore{display:inline-flex}

@@ -284,7 +284,7 @@ function primaDopoHome() {
   const l = LAVORI.find((x) => x.primaDopo);
   if (!l) return "";
   return `<div class="pd-home">${primaDopo(l.primaDopo)}
-    <div class="pd-testo"><h3>${v(l.titolo, "lavoro " + l.slug)}</h3><p>${v(l.comune, "lavoro " + l.slug)} (${esc(l.provincia)}), ${v(l.anno, "lavoro " + l.slug)}. ${esc(T.lavori.primaDopoTesto)}</p><a href="/lavori/${l.slug}/">${esc(T.lavori.primaDopoLink)}</a></div>
+    <div class="pd-testo"><h3>${v(l.titolo, "lavoro " + l.slug)}</h3><p>${v(l.comune, "lavoro " + l.slug)} (${esc(l.provincia)}), ${v(l.anno, "lavoro " + l.slug)}. <span class="pd-t">${esc(T.lavori.primaDopoTesto)}</span></p><a href="/lavori/${l.slug}/">${esc(T.lavori.primaDopoLink)}</a></div>
   </div>`;
 }
 
@@ -438,8 +438,8 @@ ${S.ambiti.map((a, i) => `    <article class="ambito" data-rivela style="--i:${i
   <div class="due-col" data-rivela>
     <div><h2>${esc(T.zone.titolo)}</h2></div>
     <div>
-      <p class="zone-testo">${C.zone.italia.map(esc).join(", ")}. <span>${esc(T.zone.inSvizzera)}</span> ${C.zone.svizzera.map(esc).join(" e ")}.</p>
-      <p class="province">${esc(T.zone.base)} ${esc(T.zone.province)} ${C.province.map(esc).join(", ")}.</p>
+      <p class="zone-testo"><span class="z-it">${C.zone.italia.map(esc).join(", ")}</span>. <span class="z-ch-t">${esc(T.zone.inSvizzera)}</span> <span class="z-ch">${C.zone.svizzera.map(esc).join(" e ")}</span>.</p>
+      <p class="province"><span class="z-base">${esc(T.zone.base)}</span> <span class="z-prov-t">${esc(T.zone.province)}</span> <span class="z-prov">${C.province.map(esc).join(", ")}</span>.</p>
     </div>
   </div>
   <div class="due-col sotto" id="faq" data-rivela>
