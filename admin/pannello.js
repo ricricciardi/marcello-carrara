@@ -54,25 +54,31 @@
   // sul computer l'anteprima si può stringere alla larghezza di un telefono (390 px) per vedere il sito mobile;
   // la scelta resta per tutte le schermate finché non la si cambia
   var anteprimaTelefono = false, telefonoAutomatico = false;
+  // due icone, computer e telefono: quella accesa è il formato attuale
+  function disegnaFormato() {
+    var g = $("#anteprima-formato"), a = $("#anteprima"); if (!g || !a) return;
+    a.classList.toggle("telefono", anteprimaTelefono);
+    $$("[data-formato]", g).forEach(function (b) {
+      var attivo = (b.dataset.formato === "telefono") === anteprimaTelefono;
+      b.classList.toggle("attivo", attivo); b.setAttribute("aria-pressed", attivo ? "true" : "false");
+    });
+  }
   function formatoAnteprima(telefono, automatico) {
-    var b = $("#anteprima-formato"), a = $("#anteprima"); if (!b || !a || !b.offsetParent) return; // sul telefono il pulsante non c'è
+    var g = $("#anteprima-formato"); if (!g || !g.offsetParent) return; // sul telefono le icone non ci sono
     if (telefono === anteprimaTelefono) return;
     anteprimaTelefono = telefono; telefonoAutomatico = !!automatico && telefono;
-    a.classList.toggle("telefono", anteprimaTelefono);
-    b.textContent = anteprimaTelefono ? "Vedi come su computer" : "Vedi come su telefono";
+    disegnaFormato();
   }
   function collegaFormatoAnteprima() {
-    var b = $("#anteprima-formato"), a = $("#anteprima"); if (!b || !a) return;
-    var applica = function () {
-      a.classList.toggle("telefono", anteprimaTelefono);
-      b.textContent = anteprimaTelefono ? "Vedi come su computer" : "Vedi come su telefono";
-    };
-    applica();
-    b.onclick = function () {
-      anteprimaTelefono = !anteprimaTelefono; telefonoAutomatico = false; applica();
-      // dopo il cambio di larghezza il punto evidenziato va riportato in vista
-      setTimeout(function () { if (ultimoEvidenziato) mostraElemento(ultimoEvidenziato); }, 350);
-    };
+    var g = $("#anteprima-formato"); if (!g) return;
+    disegnaFormato();
+    $$("[data-formato]", g).forEach(function (b) {
+      b.onclick = function () {
+        anteprimaTelefono = b.dataset.formato === "telefono"; telefonoAutomatico = false; disegnaFormato();
+        // dopo il cambio di larghezza il punto evidenziato va riportato in vista
+        setTimeout(function () { if (ultimoEvidenziato) mostraElemento(ultimoEvidenziato); }, 350);
+      };
+    });
   }
 
   // ---------------------------------------------------------------- logo animato (lo stesso del sito)
@@ -526,6 +532,13 @@
     var su = function () { giu = false; setTimeout(function () { trascinato = false; }, 0); };
     area.addEventListener("pointerup", su); area.addEventListener("pointercancel", su);
   }
+  function evidenziaLavorazione(id) {
+    var d = docAnteprima(); if (!d) return;
+    var riga = d.querySelector('main [data-k="servizi"]');
+    if (!riga) return; // nessuna lavorazione spuntata: la riga non c'è
+    var voce = id ? riga.querySelector('a[href="/#' + id + '"]') : null;
+    mostraElemento(voce || riga);
+  }
   function evidenziaLavoro(k) {
     var d = docAnteprima(); if (!d || !k) return;
     var el = d.querySelector('main [data-k="' + k + '"]'); if (el) mostraElemento(el);
@@ -594,7 +607,11 @@
       c.onchange = function () {
         l.servizi = $$("[data-servizio]").filter(function (x) { return x.checked; }).map(function (x) { return x.dataset.servizio; }); salvaBozza();
         $$("[data-conta]").forEach(function (n) { n.textContent = testoConteggio(lavoriConServizio(n.dataset.conta)); });
+        // nell'anteprima si evidenzia la riga "Lavorazioni" e, se spuntata, la voce appena toccata
+        var id = c.dataset.servizio;
+        setTimeout(function () { evidenziaLavorazione(c.checked ? id : null); }, 30);
       };
+      c.addEventListener("focus", function () { evidenziaLavorazione(c.checked ? c.dataset.servizio : null); });
     });
     $$("[data-vai-lavorazioni]").forEach(function (a) {
       a.onclick = function (e) {
@@ -795,7 +812,10 @@
   var anteprima = null; // iframe
   function docAnteprima() { try { return anteprima && anteprima.contentDocument && anteprima.contentDocument.readyState !== "loading" ? anteprima.contentDocument : null; } catch (e) { return null; } }
   function htmlAnteprima() {
-    return '<aside class="anteprima" id="anteprima"><div class="anteprima-barra"><span>Anteprima di questa parte del sito</span><span><button type="button" class="link solo-computer" id="anteprima-formato">Vedi come su telefono</button><span class="solo-computer"> · </span><span id="anteprima-tutto-box"><button type="button" class="link" id="anteprima-tutto">Mostra tutto il sito</button> · </span><button type="button" class="link" id="anteprima-chiudi">Nascondi</button></span></div>' +
+    return '<aside class="anteprima" id="anteprima"><div class="anteprima-barra"><span>Anteprima di questa parte del sito</span><span><span class="formato solo-computer" id="anteprima-formato" role="group" aria-label="Formato dell\'anteprima">' +
+      '<button type="button" data-formato="computer" aria-label="Vedi come su computer" title="Computer"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 20h8M12 16v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>' +
+      '<button type="button" data-formato="telefono" aria-label="Vedi come su telefono" title="Telefono"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 18.5h2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></span>' +
+      '<span id="anteprima-tutto-box"><button type="button" class="link" id="anteprima-tutto">Mostra tutto il sito</button> · </span><button type="button" class="link" id="anteprima-chiudi">Nascondi</button></span></div>' +
       '<iframe src="/?anteprima" title="Anteprima del sito" id="anteprima-frame"></iframe></aside>';
   }
   function collegaAnteprima(sez) {

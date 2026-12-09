@@ -149,6 +149,7 @@ body.senza-anteprima .anteprima iframe{display:none}
 .solo-computer{display:none}
 @media (min-width:1000px){
   .solo-computer{display:inline}
+  .formato.solo-computer{display:inline-flex}
   .anteprima.telefono{background:#e6e6e0}
   .anteprima.telefono iframe{width:390px;margin:16px auto;height:calc(100% - 33px - 32px);border-radius:28px;border:10px solid #2f2f2a;box-shadow:0 14px 40px rgba(0,0,0,.25);background:#fff}
 }
@@ -158,3 +159,11 @@ body.senza-anteprima .anteprima iframe{display:none}
 .spunta-nome{flex:1}
 .conta-spunta{font-size:13px;color:var(--testo-2);white-space:nowrap}
 .link-sezione{display:inline-block;margin-top:14px;font-weight:700;color:var(--testo);text-decoration-color:var(--sage);text-underline-offset:4px}
+
+/* formato dell'anteprima: due icone, quella accesa è il formato attuale */
+.formato{display:none;gap:2px;background:#fff;border:1px solid var(--linea);border-radius:8px;padding:2px;vertical-align:middle}
+.formato button{width:32px;height:26px;border:0;border-radius:6px;background:none;color:var(--testo-2);display:grid;place-items:center;cursor:pointer;padding:0}
+.formato button:hover{color:var(--testo)}
+.formato button.attivo{background:var(--grey);color:#fff}
+.anteprima-barra>span:last-child{display:inline-flex;align-items:center;gap:6px}
+.formato{margin-right:8px}
